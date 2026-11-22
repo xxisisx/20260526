@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>免費教學｜Excel 廣播電台</title><link rel="icon" href="../photo/LOGO.png"><link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- FontAwesome CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#F4EEE7',
+            soft: '#FBF7F2',
+            orangeWarm: '#E39A56',
+            caramel: '#F2C694',
+            coffee: '#6B4F3D',
+            warmGray: '#A69283',
+            peach: '#E8DDD0',
+            borderGray: '#DDD3C8',
+            olive: '#6B8E23'
+          },
+          boxShadow: {
+            soft: '0 10px 30px rgba(227,154,86,0.12)',
+            card: '0 20px 40px rgba(107,79,61,0.06)',
+            cardHover: '0 24px 60px rgba(107,79,61,0.12)'
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Noto Sans TC', sans-serif;
+      background: #F4EEE7;
+      color: #6B4F3D;
+      overflow-x: hidden;
+    }
+
+    ::selection { background: rgba(227,154,86,0.2); }
+
+    section { scroll-margin-top: 96px; }
+
+    .glass-nav {
+      backdrop-filter: blur(14px);
+      background: rgba(244, 238, 231, 0.86);
+      border-bottom: 1px solid rgba(221,211,200,0.58);
+    }
+
+    .soft-card {
+      background: rgba(255,255,255,0.72);
+      border: 1px solid rgba(255,255,255,0.78);
+      backdrop-filter: blur(12px);
+    }
+
+    .icon-badge {
+      width: 56px;
+      height: 56px;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #E39A56;
+      background: rgba(232,221,208,0.58);
+      border: 1px solid rgba(255,255,255,0.76);
+      box-shadow: 0 12px 28px rgba(107,79,61,0.06);
+      margin-bottom: 1.5rem;
+    }
+
+    .icon-badge svg {
+      width: 28px;
+      height: 28px;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+    }
+
+    .grid-pattern {
+      background-image:
+        linear-gradient(rgba(227,154,86,0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(227,154,86,0.05) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+
+    .hero-glow {
+      position: absolute;
+      width: 520px;
+      height: 520px;
+      background: radial-gradient(circle, rgba(227,154,86,0.22) 0%, rgba(227,154,86,0) 70%);
+      filter: blur(22px);
+      z-index: 0;
+      animation: floatGlow 8s ease-in-out infinite;
+    }
+
+    .hero-glow-2 {
+      position: absolute;
+      width: 360px;
+      height: 360px;
+      background: radial-gradient(circle, rgba(232,221,208,0.45) 0%, rgba(232,221,208,0) 70%);
+      filter: blur(22px);
+      z-index: 0;
+      animation: floatGlow 10s ease-in-out infinite alternate;
+    }
+
+    @keyframes floatGlow {
+      0%, 100% { transform: translateY(0) translateX(0); }
+      50% { transform: translateY(-20px) translateX(10px); }
+    }
+
+    @keyframes floatSoft {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .float-soft { animation: floatSoft 6s ease-in-out infinite; }
+    .float-delay-1 { animation-delay: .8s; }
+    .float-delay-2 { animation-delay: 1.6s; }
+
+    .nav-link {
+      position: relative;
+    }
+
+    .nav-link::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: -7px;
+      width: 0;
+      height: 2px;
+      background: #E39A56;
+      transition: width .3s ease;
+    }
+
+    .nav-link:hover::after { width: 100%; }
+
+    .btn-primary,
+    .btn-secondary {
+      transition: transform .25s ease, box-shadow .25s ease, background .25s ease, color .25s ease;
+    }
+
+    .btn-primary:hover,
+    .btn-secondary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 34px rgba(227,154,86,.18);
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity .8s ease, transform .8s ease;
+      transition-delay: var(--delay, 0ms);
+    }
+
+    .reveal.active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .course-card:hover,
+    .service-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 24px 60px rgba(107,79,61,.12);
+    }
+
+    .course-card:hover img { transform: scale(1.045); }
+    .course-card img { transition: transform .45s ease; }
+
+    .arrow-shift i { transition: transform .25s ease; }
+    .course-card:hover .arrow-shift i,
+    .service-card:hover .arrow-shift i { transform: translateX(4px); }
+
+    .stat-scroll::-webkit-scrollbar { display: none; }
+    .stat-scroll { scrollbar-width: none; }
+
+    .sticky-cta {
+      transform: translateY(120%);
+      opacity: 0;
+      transition: transform .35s ease, opacity .35s ease;
+    }
+
+    .sticky-cta.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(28px) scale(.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes checkIn {
+      from { transform: scale(.4); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-card { animation: modalIn .38s ease both; }
+    .check-mark { animation: checkIn .35s ease .12s both; }
+
+    @media (max-width: 767px) {
+      .about-copy.collapsed {
+        max-height: 330px;
+        overflow: hidden;
+        position: relative;
+      }
+
+      .about-copy.collapsed::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 88px;
+        background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,.94));
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style><style>body{padding-top:68px}.glass-nav a{text-decoration:none}article p{margin:.75em 0}.tutorial-related ul{list-style:disc;padding-left:1.5em}</style><link rel="stylesheet" href="tutorials.css"><link rel="stylesheet" href="catalog.css"><script defer src="catalog.js"></script></head>
+<body><nav class="fixed top-0 left-0 w-full z-50 glass-nav">
+    <div class="max-w-7xl mx-auto px-5 md:px-6 py-3 flex items-center justify-between">
+      <a href="../index.html#hero" class="font-bold text-base md:text-lg text-coffee tracking-wide hover:text-orangeWarm transition-colors inline-flex items-center">
+        <img src="../photo/LOGO.png" alt="Excel 廣播電台 logo" class="w-7 h-7 mr-3 rounded-md">
+        <span class="hidden sm:inline">張予｜Excel 廣播電台</span>
+        <span class="sm:hidden">張予｜Excel 廣播電台</span>
+      </a>
+
+      <div class="hidden md:flex items-center gap-8 text-sm font-medium text-coffee/75">
+        <a href="../index.html#about" class="nav-link hover:text-coffee">關於我</a>
+        <a href="../index.html#courses" class="nav-link hover:text-coffee">課程與作品</a>
+        <a href="../tutorials/index.html" class="nav-link hover:text-coffee">免費教學</a>
+        <a href="../index.html#services" class="nav-link hover:text-coffee">客製服務</a>
+        <a href="../index.html#contact" class="px-5 py-2 rounded-full bg-orangeWarm text-white hover:bg-[#D18442] transition-colors shadow-soft">合作洽詢</a>
+      </div>
+
+      <button id="menuBtn" class="md:hidden text-coffee" aria-label="開啟選單" aria-expanded="false">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+    </div>
+
+    <div id="mobileMenu" class="hidden md:hidden px-6 pb-6 text-warmGray bg-[#F4EEE7]/96 backdrop-blur-xl border-t border-borderGray/50">
+      <div class="flex flex-col gap-5 pt-4 font-medium">
+        <a href="../index.html#about" class="mobile-link hover:text-orangeWarm">關於我</a>
+        <a href="../index.html#courses" class="mobile-link hover:text-orangeWarm">課程與作品</a>
+        <a href="../tutorials/index.html" class="mobile-link hover:text-orangeWarm">免費教學</a>
+        <a href="../index.html#services" class="mobile-link hover:text-orangeWarm">客製服務</a>
+        <a href="../index.html#contact" class="mobile-link rounded-full bg-orangeWarm text-white text-center py-3 shadow-soft">合作洽詢</a>
+      </div>
+    </div>
+  </nav><main class="tutorial-shell" style="padding-bottom:60px"><section class="catalog-hero"><h1>免費教學</h1><p>跟著小予，用試算表和 AI 解決工作上的大小事。</p></section><p id="lesson-count" aria-live="polite"></p><div class="lesson-grid" data-catalog="all"></div><button type="button" id="lesson-more" hidden>顯示更多教學</button></main>
+<footer class="px-5 md:px-6 py-14 border-t border-borderGray">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-start md:items-center gap-10">
+      <div>
+        <div class="text-2xl font-black text-coffee">張予</div>
+        <div class="mt-3 text-warmGray leading-relaxed">Excel 廣播電台<br>試算表 × AI × 資料分析 × 職場效率</div>
+        <div class="mt-5 text-sm text-orangeWarm">用更聰明的方法，把工作變得更輕鬆。</div>
+      </div>
+
+      <div class="flex flex-col items-start md:items-end gap-6">
+        <div class="flex gap-4">
+          <a href="https://line.me/ti/g2/rgytye_Awx6w-W7bK_55tI00s8tKDwDV8K6Mug" target="_blank" rel="noopener" class="group relative" aria-label="LINE">
+            <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-green-50 to-green-100 flex items-center justify-center shadow-card hover:shadow-lg transition-all duration-300 hover:scale-110">
+              <i class="fab fa-line text-xl text-green-600"></i>
+            </div>
+          </a>
+          <a href="https://www.facebook.com/p/Excel-%E5%BB%A3%E6%92%AD%E9%9B%BB%E5%8F%B0-61556206976271/" target="_blank" rel="noopener" class="group relative" aria-label="Facebook">
+            <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-blue-50 to-blue-100 flex items-center justify-center shadow-card hover:shadow-lg transition-all duration-300 hover:scale-110">
+              <i class="fab fa-facebook text-xl text-blue-600"></i>
+            </div>
+          </a>
+          <a href="https://www.instagram.com/excel.radio/" target="_blank" rel="noopener" class="group relative" aria-label="Instagram">
+            <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-pink-50 to-orange-100 flex items-center justify-center shadow-card hover:shadow-lg transition-all duration-300 hover:scale-110">
+              <i class="fab fa-instagram text-xl text-orange-500"></i>
+            </div>
+          </a>
+        </div>
+        <div class="text-sm text-warmGray">© 2026 Zhang Yu. All Rights Reserved.</div>
+      </div>
+    </div>
+  </footer><script>const menuBtn = document.getElementById('menuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    const mobileLinks = document.querySelectorAll('.mobile-link');
+
+    menuBtn.addEventListener('click', () => {
+      const isHidden = mobileMenu.classList.toggle('hidden');
+      menuBtn.setAttribute('aria-expanded', String(!isHidden));
+    });
+
+    mobileLinks.forEach(link => {
+      link.addEventListener('click', () => {
+        mobileMenu.classList.add('hidden');
+        menuBtn.setAttribute('aria-expanded', 'false');
+      });
+    });</script></body></html>
+
+
+

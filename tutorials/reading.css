@@ -1,0 +1,30 @@
+.reading{line-height:1.85;overflow-wrap:anywhere}.reading-head{margin:24px 0}.reading-head small,.result figcaption{font-size:.83rem;letter-spacing:.09em;color:#825a3c;font-weight:700}.tutorial-main .reading h1 {
+  font-size: clamp(1.5rem, 3vw, 2.125rem);
+  font-weight: 750;
+  letter-spacing: -.025em;
+  text-wrap: balance;
+}.reading-head p{font-size:1.12rem}.result{padding:clamp(20px,5vw,40px);background:#e6ede2;border-radius:16px;border:1px solid #c7d5c3;margin:24px 0}.result strong{display:block;margin-top:12px;color:#344a39;font-size:clamp(1rem,2.5vw,1.4rem)}.prep{padding:16px 20px;background:#f7eadb;border-left:3px solid #b47745}.guide-nav,.prompt header{display:flex;align-items:baseline;justify-content:space-between;gap:16px}.guide-nav{padding:18px 0}.guide-nav details a{display:block}.reading summary,.reading button{cursor:pointer}.reading h2,.prompt{scroll-margin-top:88px}.tutorial-article .reading h2 { margin-top: 2rem; }
+.tutorial-article .reading h2 + h2 { margin-top: .75rem; }.prompt{margin:20px 0;border:1px solid #d4c1ae;border-radius:14px;overflow:hidden;background:#fffaf4}.prompt header{padding:12px 16px}.prompt button{background:#82512e;color:white;padding:8px 15px;border-radius:8px}.tutorial-article .prompt pre{margin:0;max-height:24rem;overflow:auto;border-radius:0;font-size:.94rem;line-height:1.7}.prompt small:not(:empty){display:block;padding:8px 16px}.faq{padding:12px 0}.faq summary{font-weight:700}.next-read{margin-top:36px;padding:20px;background:#f3e9df}.reading table td{white-space:nowrap}.reading table tr:first-child{background:#ede7dc;font-weight:bold}
+.reading ul,.reading ol{padding-inline-start:1.6em;margin:.45em 0 1em;list-style-position:outside}
+.reading ul{list-style-type:disc}.reading ol{list-style-type:decimal}
+.reading li{padding-inline-start:.2em;margin:.22em 0}.reading li::marker{color:#875b40}
+.reading .prep ul{margin-bottom:0}
+.reading-head p{max-width:38em;line-height:1.9}.reading h3{margin:1.8em 0 .6em;font-size:1.18rem;font-weight:700}.reading kbd{padding:.1em .35em;border:1px solid #d7c9ba;border-radius:4px;background:#fff}
+.original-reading>h1{margin:1rem 0 1.4rem;line-height:1.4}.original-reading>p,.original-reading li{white-space:pre-line}.original-reading>h2{line-height:1.5}.original-reading .prompt header{justify-content:flex-end}
+.reading .student-note {
+  margin: 1.15rem 0;
+  padding: .9rem 1.15rem;
+  background: #f7eadb;
+  border-left: 3px solid #b47745;
+  border-radius: 0 8px 8px 0;
+}
+.reading .student-note ul { margin-bottom: 0; }
+.reading .student-note p:last-child { margin-bottom: 0; }
+
+@media (max-width: 767px) {
+  .tutorial-main.tutorial-article { padding-top: 1.5rem; }
+  .reading .prompt button { min-height: 44px; }
+  .tutorial-article .prompt pre { max-height: 50vh; }
+  .reading .student-note { padding-inline: .85rem; }
+  .reading table { max-width: 100%; overflow-x: auto; }
+}

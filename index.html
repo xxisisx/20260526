@@ -243,7 +243,7 @@
       }
     }
   </style>
-</head>
+<style>.tutorial-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:1rem;margin:1.8rem 0}.tutorial-card{display:block;padding:1.4rem;border:1px solid #ead9ca;border-radius:20px;background:#fff;color:#4c342a;text-decoration:none}.tutorial-card:hover{border-color:#b87543;background:#fffcf8}.tutorial-card span,.tutorial-card strong{font-size:.9rem;color:#875022}.tutorial-card h3{font-size:1.25rem;margin:.4rem 0;font-weight:750}.tutorial-card p{margin:.4rem 0 .85rem}.tutorial-note{padding:.65rem 1rem;border-left:3px solid #bf8556;background:#f8ecdf}</style><link rel="stylesheet" href="tutorials/catalog.css"><script defer src="tutorials/catalog.js"></script></head>
 
 <body>
   <!-- Background Decorations -->
@@ -262,6 +262,7 @@
       <div class="hidden md:flex items-center gap-8 text-sm font-medium text-coffee/75">
         <a href="#about" class="nav-link hover:text-coffee">關於我</a>
         <a href="#courses" class="nav-link hover:text-coffee">課程與作品</a>
+        <a href="tutorials/index.html" class="nav-link hover:text-coffee">免費教學</a>
         <a href="#services" class="nav-link hover:text-coffee">客製服務</a>
         <a href="#contact" class="px-5 py-2 rounded-full bg-orangeWarm text-white hover:bg-[#D18442] transition-colors shadow-soft">合作洽詢</a>
       </div>
@@ -277,6 +278,7 @@
       <div class="flex flex-col gap-5 pt-4 font-medium">
         <a href="#about" class="mobile-link hover:text-orangeWarm">關於我</a>
         <a href="#courses" class="mobile-link hover:text-orangeWarm">課程與作品</a>
+        <a href="tutorials/index.html" class="mobile-link hover:text-orangeWarm">免費教學</a>
         <a href="#services" class="mobile-link hover:text-orangeWarm">客製服務</a>
         <a href="#contact" class="mobile-link rounded-full bg-orangeWarm text-white text-center py-3 shadow-soft">合作洽詢</a>
       </div>
@@ -416,7 +418,7 @@
     </div>
   </section>
 
-  <!-- Courses -->
+<!-- Courses -->
   <section id="courses" class="py-20 md:py-28 px-5 md:px-6 bg-[#FBF7F2]">
     <div class="max-w-6xl mx-auto">
       <div class="text-center reveal">
@@ -498,6 +500,19 @@
             </div>
           </div>
         </a>
+      </div>
+    </div>
+  </section>
+  <section id="tutorials" class="py-20 md:py-28 px-5 md:px-6" aria-labelledby="tutorials-title">
+    <div class="max-w-6xl mx-auto">
+      <div class="text-center">
+        <div class="text-orangeWarm font-medium tracking-widest text-sm mb-4" lang="en">FREE TUTORIALS</div>
+        <h2 id="tutorials-title" class="text-3xl md:text-5xl font-black text-coffee leading-tight">免費教學</h2>
+        <p class="mt-4 text-warmGray leading-relaxed">從你想完成的任務，找到可以跟著做的教學。</p>
+      </div>
+      <div class="lesson-grid" data-catalog="home"></div>
+      <div class="text-center">
+        <a class="inline-flex items-center gap-2 font-semibold text-coffee underline underline-offset-4" href="tutorials/index.html">瀏覽全部教學 →</a>
       </div>
     </div>
   </section>
@@ -836,3 +851,5 @@
   </script>
 </body>
 </html>
+
+

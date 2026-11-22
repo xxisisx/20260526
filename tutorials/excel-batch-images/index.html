@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>依檔名，把整批照片放進 Excel｜Excel 廣播電台</title><link rel="icon" href="../../photo/LOGO.png"><link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- FontAwesome CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#F4EEE7',
+            soft: '#FBF7F2',
+            orangeWarm: '#E39A56',
+            caramel: '#F2C694',
+            coffee: '#6B4F3D',
+            warmGray: '#A69283',
+            peach: '#E8DDD0',
+            borderGray: '#DDD3C8',
+            olive: '#6B8E23'
+          },
+          boxShadow: {
+            soft: '0 10px 30px rgba(227,154,86,0.12)',
+            card: '0 20px 40px rgba(107,79,61,0.06)',
+            cardHover: '0 24px 60px rgba(107,79,61,0.12)'
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Noto Sans TC', sans-serif;
+      background: #F4EEE7;
+      color: #6B4F3D;
+      overflow-x: hidden;
+    }
+
+    ::selection { background: rgba(227,154,86,0.2); }
+
+    section { scroll-margin-top: 96px; }
+
+    .glass-nav {
+      backdrop-filter: blur(14px);
+      background: rgba(244, 238, 231, 0.86);
+      border-bottom: 1px solid rgba(221,211,200,0.58);
+    }
+
+    .soft-card {
+      background: rgba(255,255,255,0.72);
+      border: 1px solid rgba(255,255,255,0.78);
+      backdrop-filter: blur(12px);
+    }
+
+    .icon-badge {
+      width: 56px;
+      height: 56px;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #E39A56;
+      background: rgba(232,221,208,0.58);
+      border: 1px solid rgba(255,255,255,0.76);
+      box-shadow: 0 12px 28px rgba(107,79,61,0.06);
+      margin-bottom: 1.5rem;
+    }
+
+    .icon-badge svg {
+      width: 28px;
+      height: 28px;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+    }
+
+    .grid-pattern {
+      background-image:
+        linear-gradient(rgba(227,154,86,0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(227,154,86,0.05) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+
+    .hero-glow {
+      position: absolute;
+      width: 520px;
+      height: 520px;
+      background: radial-gradient(circle, rgba(227,154,86,0.22) 0%, rgba(227,154,86,0) 70%);
+      filter: blur(22px);
+      z-index: 0;
+      animation: floatGlow 8s ease-in-out infinite;
+    }
+
+    .hero-glow-2 {
+      position: absolute;
+      width: 360px;
+      height: 360px;
+      background: radial-gradient(circle, rgba(232,221,208,0.45) 0%, rgba(232,221,208,0) 70%);
+      filter: blur(22px);
+      z-index: 0;
+      animation: floatGlow 10s ease-in-out infinite alternate;
+    }
+
+    @keyframes floatGlow {
+      0%, 100% { transform: translateY(0) translateX(0); }
+      50% { transform: translateY(-20px) translateX(10px); }
+    }
+
+    @keyframes floatSoft {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .float-soft { animation: floatSoft 6s ease-in-out infinite; }
+    .float-delay-1 { animation-delay: .8s; }
+    .float-delay-2 { animation-delay: 1.6s; }
+
+    .nav-link {
+      position: relative;
+    }
+
+    .nav-link::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: -7px;
+      width: 0;
+      height: 2px;
+      background: #E39A56;
+      transition: width .3s ease;
+    }
+
+    .nav-link:hover::after { width: 100%; }
+
+    .btn-primary,
+    .btn-secondary {
+      transition: transform .25s ease, box-shadow .25s ease, background .25s ease, color .25s ease;
+    }
+
+    .btn-primary:hover,
+    .btn-secondary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 34px rgba(227,154,86,.18);
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity .8s ease, transform .8s ease;
+      transition-delay: var(--delay, 0ms);
+    }
+
+    .reveal.active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .course-card:hover,
+    .service-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 24px 60px rgba(107,79,61,.12);
+    }
+
+    .course-card:hover img { transform: scale(1.045); }
+    .course-card img { transition: transform .45s ease; }
+
+    .arrow-shift i { transition: transform .25s ease; }
+    .course-card:hover .arrow-shift i,
+    .service-card:hover .arrow-shift i { transform: translateX(4px); }
+
+    .stat-scroll::-webkit-scrollbar { display: none; }
+    .stat-scroll { scrollbar-width: none; }
+
+    .sticky-cta {
+      transform: translateY(120%);
+      opacity: 0;
+      transition: transform .35s ease, opacity .35s ease;
+    }
+
+    .sticky-cta.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(28px) scale(.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes checkIn {
+      from { transform: scale(.4); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-card { animation: modalIn .38s ease both; }
+    .check-mark { animation: checkIn .35s ease .12s both; }
+
+    @media (max-width: 767px) {
+      .about-copy.collapsed {
+        max-height: 330px;
+        overflow: hidden;
+        position: relative;
+      }
+
+      .about-copy.collapsed::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 88px;
+        background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,.94));
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style><style>body{padding-top:68px}.glass-nav a{text-decoration:none}article p{margin:.75em 0}.tutorial-related ul{list-style:disc;padding-left:1.5em}</style><link rel="stylesheet" href="../tutorials.css"><link rel="stylesheet" href="../catalog.css"><link rel="stylesheet" href="../reading.css"><script defer src="../reading.js"></script></head>
+<body><nav class="fixed top-0 left-0 w-full z-50 glass-nav">
+    <div class="max-w-7xl mx-auto px-5 md:px-6 py-3 flex items-center justify-between">
+      <a href="../../index.html#hero" class="font-bold text-base md:text-lg text-coffee tracking-wide hover:text-orangeWarm transition-colors inline-flex items-center">
+        <img src="../../photo/LOGO.png" alt="Excel 廣播電台 logo" class="w-7 h-7 mr-3 rounded-md">
+        <span class="hidden sm:inline">張予｜Excel 廣播電台</span>
+        <span class="sm:hidden">張予｜Excel 廣播電台</span>
+      </a>
+
+      <div class="hidden md:flex items-center gap-8 text-sm font-medium text-coffee/75">
+        <a href="../../index.html#about" class="nav-link hover:text-coffee">關於我</a>
+        <a href="../../index.html#courses" class="nav-link hover:text-coffee">課程與作品</a>
+        <a href="../../tutorials/index.html" class="nav-link hover:text-coffee">免費教學</a>
+        <a href="../../index.html#services" class="nav-link hover:text-coffee">客製服務</a>
+        <a href="../../index.html#contact" class="px-5 py-2 rounded-full bg-orangeWarm text-white hover:bg-[#D18442] transition-colors shadow-soft">合作洽詢</a>
+      </div>
+
+      <button id="menuBtn" class="md:hidden text-coffee" aria-label="開啟選單" aria-expanded="false">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+    </div>
+
+    <div id="mobileMenu" class="hidden md:hidden px-6 pb-6 text-warmGray bg-[#F4EEE7]/96 backdrop-blur-xl border-t border-borderGray/50">
+      <div class="flex flex-col gap-5 pt-4 font-medium">
+        <a href="../../index.html#about" class="mobile-link hover:text-orangeWarm">關於我</a>
+        <a href="../../index.html#courses" class="mobile-link hover:text-orangeWarm">課程與作品</a>
+        <a href="../../tutorials/index.html" class="mobile-link hover:text-orangeWarm">免費教學</a>
+        <a href="../../index.html#services" class="mobile-link hover:text-orangeWarm">客製服務</a>
+        <a href="../../index.html#contact" class="mobile-link rounded-full bg-orangeWarm text-white text-center py-3 shadow-soft">合作洽詢</a>
+      </div>
+    </div>
+  </nav><main class="tutorial-shell tutorial-main tutorial-article"><article class="reading original-reading"><h1>依檔名，把整批照片放進 Excel</h1>
+<h2>這份教學可以做到什麼？</h2>
+<p>不用再一張一張插入圖片
+透過 AI 幫你寫 VBA，讓 Excel 自動完成：</p>
+<ul>
+<li>批次插入圖片</li>
+<li>自動對齊儲存格</li>
+<li>圖片跟著篩選不亂跑</li>
+<li>幾百張圖片幾秒完成</li>
+</ul>
+<h2>&#128062; 操作步驟</h2>
+<h2>Step 1：準備 Excel 範例資料</h2>
+<p class="student-note"><strong>先用一筆資料對照</strong><br>A2 填 <code>001</code> → 資料夾裡放 <code>001.jpg</code> → 執行後照片出現在 E2。請先把 A 欄的儲存格格式設為「文字」，再輸入檔名，這樣 Excel 才會保留前面的零。</p>
+<p>請建立如下表格：</p>
+<table>
+<tr><td>圖片名稱</td><td>商品名稱</td><td>類別</td><td>價格</td><td>圖片</td></tr>
+<tr><td>001</td><td>畫作A</td><td>油畫</td><td>5000</td><td></td></tr>
+<tr><td>002</td><td>畫作B</td><td>水彩</td><td>3200</td><td></td></tr>
+<tr><td>003</td><td>畫作C</td><td>素描</td><td>2800</td><td></td></tr>
+</table>
+<p>&#128204; 重點：</p>
+<ul>
+<li>A 欄（圖片名稱）：放圖片檔名（不含副檔名）</li>
+<li>E 欄（圖片）：程式會自動插入</li>
+</ul>
+<h2>Step 2：準備圖片資料夾</h2>
+<p>將圖片放在以下資料夾：</p>
+<p>C:\作品照片\</p>
+<p>圖片格式：</p>
+<ul>
+<li>001.jpg</li>
+<li>002.jpg</li>
+<li>003.jpg</li>
+</ul>
+<h2>Step 3：請 AI 幫你產生 VBA</h2>
+<h2>⚠️ 注意事項</h2>
+<p>在貼上以下指令給 AI 之前，請先確認以下內容已改成你的實際資料。
+如果沒有修改，程式將無法正常執行。</p>
+<ul>
+<li>工作表名稱（例如：Sheet1）</li>
+<li>圖片名稱所在欄位（目前是 A 欄）</li>
+<li>圖片插入欄位（目前是 E 欄）</li>
+<li>圖片資料夾路徑（例如：C:\作品照片\）</li>
+<li>資料夾路徑可以參考下方圖片複製使用，路徑最後一定要再補一個反斜線「\」</li>
+</ul>
+<a href='media/image4.png' target='_blank' rel='noopener' aria-label='開啟教學截圖原圖'><img loading='lazy' src='media/image4.png' alt='教學截圖'></a>
+<p>✨ AI 指令</p>
+<p>打開 AI（例如 ChatGPT），貼上指令：</p>
+<aside class="student-note"><strong>複製指令前，核對這四項設定</strong><ul><li>工作表名稱 · <code>Sheet1</code></li><li>檔名所在欄 · A 欄</li><li>圖片插入欄 · E 欄</li><li>圖片資料夾 · <code>C:\作品照片\</code></li></ul><p>如果你的練習檔和上面四項都相同，可以直接複製。使用自己的檔案時，請先把指令裡對應的設定換成你的資料。</p></aside>
+<section class="prompt" id="ai-prompt"><header><button type="button" id="copy-prompt">複製 AI 指令</button><small role="status" id="copy-status"></small></header><pre id="prompt-text" tabindex="0">
+我有一個 Excel 檔案，請幫我寫一段 VBA 程式碼，需求如下：
+
+1. 工作表
+工作表名稱：Sheet1
+
+2. 資料來源
+從 A 欄 讀取圖片名稱
+從 A2 開始往下讀取到最後一列
+A 欄的內容是圖片檔名，不包含副檔名
+
+3. 圖片資料夾
+圖片都放在以下資料夾：
+C:\作品照片\
+圖片格式是 .jpg
+
+例如：
+A2 的值如果是 001
+就代表圖片完整路徑是：
+C:\作品照片\001.jpg
+
+4. 插入位置
+請將每一列對應的圖片插入到同一列的 E 欄
+
+例如：
+A2 的圖片插入到 E2
+A3 的圖片插入到 E3
+
+5. 圖片顯示方式
+圖片要直接嵌入 Excel
+不要使用外部連結
+圖片要對齊 E 欄儲存格的位置
+圖片大小要符合 E 欄儲存格大小
+圖片要能隨著儲存格一起移動與縮放
+
+6. 重新執行時的處理方式
+這段程式之後可能會重複執行很多次
+因此重新執行時，不要讓圖片重複疊在同一個 E 欄儲存格上
+請先檢查該列 E 欄是否已經有圖片
+如果該列 E 欄已經有舊圖片，請先刪除舊圖片
+再插入新的圖片
+
+7. 找不到圖片時
+如果資料夾中找不到對應的圖片
+請在該列的 E 欄顯示：圖片不存在
+
+8. 錯誤處理
+請加入錯誤處理
+避免程式在某一列出錯時整體中斷
+發生錯誤時可以跳過該列，繼續處理下一列
+
+9. 程式寫法要求
+請使用 Excel VBA
+請使用比較穩定、正式的寫法
+不要使用較舊、較不穩定的插圖方式
+
+</pre></section>
+<h2>Step 4：把 AI 給你的程式貼到 Excel</h2>
+<ul>
+<li>開啟 Excel</li>
+<li>按 Alt + F11</li>
+<li>點選「插入」→「模組」</li>
+<li>貼上 AI 產生的程式</li>
+</ul>
+<a href='media/image5.png' target='_blank' rel='noopener' aria-label='開啟教學截圖原圖'><img loading='lazy' src='media/image5.png' alt='教學截圖'></a>
+<p class="student-note"><strong>確認程式貼對位置</strong><br>在 VBA 編輯器選「插入 → 模組」後，右側會出現程式碼視窗。把 AI 產生的 VBA 貼在這裡，再回到 Excel 執行。</p>
+<h2>Step 5：執行程式</h2>
+<ul>
+<li>回到 Excel</li>
+<li>按 Alt + F8</li>
+<li>選擇剛剛的程式並執行</li>
+</ul>
+<a href='media/image2.png' target='_blank' rel='noopener' aria-label='開啟教學截圖原圖'><img loading='lazy' src='media/image2.png' alt='教學截圖'></a>
+<p>&#127881; 完成效果</p>
+<p>執行後你會看到：</p>
+<ul>
+<li>圖片自動出現在 E 欄</li>
+<li>大小完整貼齊儲存格</li>
+<li>可篩選、調整大小，圖片也不會亂跑</li>
+<li>重跑圖片也不會重疊</li>
+</ul>
+<p class="student-note"><strong>先用三筆資料驗收</strong><br>看 E2 是否放入 <code>001.jpg</code>，再篩選一種作品類別，確認照片仍與原本的作品列對應。三筆都成功，再處理整批照片。</p>
+<h2>Step 6：儲存為啟用巨集的 Excel 檔案</h2>
+<p>執行 VBA 之後，請將檔案儲存為 支援巨集的格式，否則程式無法使用。</p>
+<ul>
+<li>點擊左上角「檔案」</li>
+<li>選擇「另存新檔」</li>
+<li>選擇儲存位置</li>
+<li>在「檔案類型」選擇：Excel 啟用巨集的活頁簿（*.xlsm）</li>
+<li>點擊「儲存」</li>
+</ul>
+<p>❓ 為什麼一定要這樣做？</p>
+<p>如果你使用 .xlsx 格式：</p>
+<ul>
+<li>VBA 程式會被刪除</li>
+<li>巨集無法執行</li>
+</ul>
+<p>只有 .xlsm 才能：</p>
+<ul>
+<li>保留 VBA 程式</li>
+<li>正常執行自動化</li>
+</ul>
+<p>&#128226; 開啟檔案時的提醒</p>
+<p>下次開啟檔案時，如果看到提示：「已停用巨集」</p>
+<p>請點擊：啟用內容（Enable Content）</p>
+<h2>常見問題</h2>
+<aside class="student-note"><strong>依畫面上的症狀排查</strong><ul><li><strong>E 欄顯示「圖片不存在」</strong>　先看 A2 是 <code>001</code> 還是 <code>1</code>，再核對實際檔名、副檔名和資料夾路徑。</li><li><strong>按 Alt + F8 找不到巨集</strong>　回到 VBA 編輯器，確認程式有貼到這份活頁簿的「模組」。</li><li><strong>重新開檔後找不到巨集</strong>　確認開啟的是存成 <code>.xlsm</code> 的那一份活頁簿。</li></ul></aside>
+<p>❓ 顯示「圖片不存在」</p>
+<p>請檢查：</p>
+<ul>
+<li>圖片名稱是否正確</li>
+<li>是否為 .jpg</li>
+<li>路徑是否正確</li>
+</ul>
+<p>❓ 沒有反應</p>
+<p>請確認：</p>
+<ul>
+<li>工作表名稱是 Sheet1</li>
+<li>VBA 是否正確貼上</li>
+</ul>
+<h2>結語</h2>
+<p>這個方法最重要的不是 VBA，
+而是你學會怎麼用 AI 幫你完成重複工作。</p>
+<p>未來任何「批次處理」，
+幾乎都可以用這種方式解決。</p></article></main>
+<footer class="px-5 md:px-6 py-14 border-t border-borderGray">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-start md:items-center gap-10">
+      <div>
+        <div class="text-2xl font-black text-coffee">張予</div>
+        <div class="mt-3 text-warmGray leading-relaxed">Excel 廣播電台<br>試算表 × AI × 資料分析 × 職場效率</div>
+        <div class="mt-5 text-sm text-orangeWarm">用更聰明的方法，把工作變得更輕鬆。</div>
+      </div>
+
+      <div class="flex flex-col items-start md:items-end gap-6">
+        <div class="flex gap-4">
+          <a href="https://line.me/ti/g2/rgytye_Awx6w-W7bK_55tI00s8tKDwDV8K6Mug" target="_blank" rel="noopener" class="group relative" aria-label="LINE">
+            <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-green-50 to-green-100 flex items-center justify-center shadow-card hover:shadow-lg transition-all duration-300 hover:scale-110">
+              <i class="fab fa-line text-xl text-green-600"></i>
+            </div>
+          </a>
+          <a href="https://www.facebook.com/p/Excel-%E5%BB%A3%E6%92%AD%E9%9B%BB%E5%8F%B0-61556206976271/" target="_blank" rel="noopener" class="group relative" aria-label="Facebook">
+            <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-blue-50 to-blue-100 flex items-center justify-center shadow-card hover:shadow-lg transition-all duration-300 hover:scale-110">
+              <i class="fab fa-facebook text-xl text-blue-600"></i>
+            </div>
+          </a>
+          <a href="https://www.instagram.com/excel.radio/" target="_blank" rel="noopener" class="group relative" aria-label="Instagram">
+            <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-pink-50 to-orange-100 flex items-center justify-center shadow-card hover:shadow-lg transition-all duration-300 hover:scale-110">
+              <i class="fab fa-instagram text-xl text-orange-500"></i>
+            </div>
+          </a>
+        </div>
+        <div class="text-sm text-warmGray">© 2026 Zhang Yu. All Rights Reserved.</div>
+      </div>
+    </div>
+  </footer><script>const menuBtn = document.getElementById('menuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    const mobileLinks = document.querySelectorAll('.mobile-link');
+
+    menuBtn.addEventListener('click', () => {
+      const isHidden = mobileMenu.classList.toggle('hidden');
+      menuBtn.setAttribute('aria-expanded', String(!isHidden));
+    });
+
+    mobileLinks.forEach(link => {
+      link.addEventListener('click', () => {
+        mobileMenu.classList.add('hidden');
+        menuBtn.setAttribute('aria-expanded', 'false');
+      });
+    });</script></body></html>
+
+
+
+
+

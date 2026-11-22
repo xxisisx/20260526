@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>把雲端資料夾整理成檔案清單｜Excel 廣播電台</title><link rel="icon" href="../../photo/LOGO.png"><link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- FontAwesome CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#F4EEE7',
+            soft: '#FBF7F2',
+            orangeWarm: '#E39A56',
+            caramel: '#F2C694',
+            coffee: '#6B4F3D',
+            warmGray: '#A69283',
+            peach: '#E8DDD0',
+            borderGray: '#DDD3C8',
+            olive: '#6B8E23'
+          },
+          boxShadow: {
+            soft: '0 10px 30px rgba(227,154,86,0.12)',
+            card: '0 20px 40px rgba(107,79,61,0.06)',
+            cardHover: '0 24px 60px rgba(107,79,61,0.12)'
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Noto Sans TC', sans-serif;
+      background: #F4EEE7;
+      color: #6B4F3D;
+      overflow-x: hidden;
+    }
+
+    ::selection { background: rgba(227,154,86,0.2); }
+
+    section { scroll-margin-top: 96px; }
+
+    .glass-nav {
+      backdrop-filter: blur(14px);
+      background: rgba(244, 238, 231, 0.86);
+      border-bottom: 1px solid rgba(221,211,200,0.58);
+    }
+
+    .soft-card {
+      background: rgba(255,255,255,0.72);
+      border: 1px solid rgba(255,255,255,0.78);
+      backdrop-filter: blur(12px);
+    }
+
+    .icon-badge {
+      width: 56px;
+      height: 56px;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #E39A56;
+      background: rgba(232,221,208,0.58);
+      border: 1px solid rgba(255,255,255,0.76);
+      box-shadow: 0 12px 28px rgba(107,79,61,0.06);
+      margin-bottom: 1.5rem;
+    }
+
+    .icon-badge svg {
+      width: 28px;
+      height: 28px;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+    }
+
+    .grid-pattern {
+      background-image:
+        linear-gradient(rgba(227,154,86,0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(227,154,86,0.05) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+
+    .hero-glow {
+      position: absolute;
+      width: 520px;
+      height: 520px;
+      background: radial-gradient(circle, rgba(227,154,86,0.22) 0%, rgba(227,154,86,0) 70%);
+      filter: blur(22px);
+      z-index: 0;
+      animation: floatGlow 8s ease-in-out infinite;
+    }
+
+    .hero-glow-2 {
+      position: absolute;
+      width: 360px;
+      height: 360px;
+      background: radial-gradient(circle, rgba(232,221,208,0.45) 0%, rgba(232,221,208,0) 70%);
+      filter: blur(22px);
+      z-index: 0;
+      animation: floatGlow 10s ease-in-out infinite alternate;
+    }
+
+    @keyframes floatGlow {
+      0%, 100% { transform: translateY(0) translateX(0); }
+      50% { transform: translateY(-20px) translateX(10px); }
+    }
+
+    @keyframes floatSoft {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .float-soft { animation: floatSoft 6s ease-in-out infinite; }
+    .float-delay-1 { animation-delay: .8s; }
+    .float-delay-2 { animation-delay: 1.6s; }
+
+    .nav-link {
+      position: relative;
+    }
+
+    .nav-link::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: -7px;
+      width: 0;
+      height: 2px;
+      background: #E39A56;
+      transition: width .3s ease;
+    }
+
+    .nav-link:hover::after { width: 100%; }
+
+    .btn-primary,
+    .btn-secondary {
+      transition: transform .25s ease, box-shadow .25s ease, background .25s ease, color .25s ease;
+    }
+
+    .btn-primary:hover,
+    .btn-secondary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 34px rgba(227,154,86,.18);
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity .8s ease, transform .8s ease;
+      transition-delay: var(--delay, 0ms);
+    }
+
+    .reveal.active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .course-card:hover,
+    .service-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 24px 60px rgba(107,79,61,.12);
+    }
+
+    .course-card:hover img { transform: scale(1.045); }
+    .course-card img { transition: transform .45s ease; }
+
+    .arrow-shift i { transition: transform .25s ease; }
+    .course-card:hover .arrow-shift i,
+    .service-card:hover .arrow-shift i { transform: translateX(4px); }
+
+    .stat-scroll::-webkit-scrollbar { display: none; }
+    .stat-scroll { scrollbar-width: none; }
+
+    .sticky-cta {
+      transform: translateY(120%);
+      opacity: 0;
+      transition: transform .35s ease, opacity .35s ease;
+    }
+
+    .sticky-cta.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(28px) scale(.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes checkIn {
+      from { transform: scale(.4); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-card { animation: modalIn .38s ease both; }
+    .check-mark { animation: checkIn .35s ease .12s both; }
+
+    @media (max-width: 767px) {
+      .about-copy.collapsed {
+        max-height: 330px;
+        overflow: hidden;
+        position: relative;
+      }
+
+      .about-copy.collapsed::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 88px;
+        background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,.94));
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style><style>body{padding-top:68px}.glass-nav a{text-decoration:none}article p{margin:.75em 0}.tutorial-related ul{list-style:disc;padding-left:1.5em}</style><link rel="stylesheet" href="../tutorials.css"><link rel="stylesheet" href="../catalog.css"><link rel="stylesheet" href="../reading.css"><script defer src="../reading.js"></script></head>
+<body><nav class="fixed top-0 left-0 w-full z-50 glass-nav">
+    <div class="max-w-7xl mx-auto px-5 md:px-6 py-3 flex items-center justify-between">
+      <a href="../../index.html#hero" class="font-bold text-base md:text-lg text-coffee tracking-wide hover:text-orangeWarm transition-colors inline-flex items-center">
+        <img src="../../photo/LOGO.png" alt="Excel 廣播電台 logo" class="w-7 h-7 mr-3 rounded-md">
+        <span class="hidden sm:inline">張予｜Excel 廣播電台</span>
+        <span class="sm:hidden">張予｜Excel 廣播電台</span>
+      </a>
+
+      <div class="hidden md:flex items-center gap-8 text-sm font-medium text-coffee/75">
+        <a href="../../index.html#about" class="nav-link hover:text-coffee">關於我</a>
+        <a href="../../index.html#courses" class="nav-link hover:text-coffee">課程與作品</a>
+        <a href="../../tutorials/index.html" class="nav-link hover:text-coffee">免費教學</a>
+        <a href="../../index.html#services" class="nav-link hover:text-coffee">客製服務</a>
+        <a href="../../index.html#contact" class="px-5 py-2 rounded-full bg-orangeWarm text-white hover:bg-[#D18442] transition-colors shadow-soft">合作洽詢</a>
+      </div>
+
+      <button id="menuBtn" class="md:hidden text-coffee" aria-label="開啟選單" aria-expanded="false">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+    </div>
+
+    <div id="mobileMenu" class="hidden md:hidden px-6 pb-6 text-warmGray bg-[#F4EEE7]/96 backdrop-blur-xl border-t border-borderGray/50">
+      <div class="flex flex-col gap-5 pt-4 font-medium">
+        <a href="../../index.html#about" class="mobile-link hover:text-orangeWarm">關於我</a>
+        <a href="../../index.html#courses" class="mobile-link hover:text-orangeWarm">課程與作品</a>
+        <a href="../../tutorials/index.html" class="mobile-link hover:text-orangeWarm">免費教學</a>
+        <a href="../../index.html#services" class="mobile-link hover:text-orangeWarm">客製服務</a>
+        <a href="../../index.html#contact" class="mobile-link rounded-full bg-orangeWarm text-white text-center py-3 shadow-soft">合作洽詢</a>
+      </div>
+    </div>
+  </nav><main class="tutorial-shell tutorial-main tutorial-article"><article class="reading original-reading"><h1>把雲端資料夾整理成檔案清單</h1>
+<h2>教學目標</h2>
+<p>學習如何透過有效的提示詞（Prompt），向 AI 清楚描述需求，讓 AI 協助產生一個 Google Apps Script（GAS）程式，將指定 Google Drive 資料夾中的檔案名稱（可搭配檔案連結、修改時間等資訊）輸出到 Google Sheets，而非自行撰寫程式碼。</p>
+<h2>一、撰寫提示詞前要先整理哪些資訊？</h2>
+<p>在請 AI 協助撰寫 GAS 前，先整理以下資訊：</p>
+<p>1. 資料來源</p>
+<p>例如：</p>
+<ul>
+<li>Google Drive 資料夾</li>
+</ul>
+<p>2. 想取得哪些資料？</p>
+<p>例如：</p>
+<ul>
+<li>檔案名稱</li>
+<li>檔案連結</li>
+<li>建立日期</li>
+<li>最後修改時間</li>
+<li>檔案大小</li>
+</ul>
+<p>3. 輸出位置</p>
+<p>例如：</p>
+<ul>
+<li>Google Sheet</li>
+<li>目前工作表</li>
+<li>新工作表，名稱是___</li>
+<li>指定工作表，名稱是___</li>
+</ul>
+<p>4. 錯誤處理需求</p>
+<p>例如：</p>
+<ul>
+<li>無權限時顯示錯誤訊息</li>
+</ul>
+<h2>二、範例提示詞</h2>
+<section class="prompt" id="ai-prompt"><header><button type="button" id="copy-prompt">複製 AI 指令</button><small role="status" id="copy-status"></small></header><pre id="prompt-text" tabindex="0">
+請幫我撰寫一段可直接貼到 Google Apps Script 執行的 GAS 程式碼。
+需求如下：
+1. 我有一個他人分享給我的 Google Drive 資料夾連結：
+[請貼上你的資料夾連結]
+2. 請從這個資料夾中抓取所有檔案資料，並輸出到目前開啟的 Google Sheet 工作表。
+3. 輸出的欄位請包含：
+   * 檔案名稱
+   * 檔案連結
+   * 最後修改時間
+4. 如果資料夾沒有存取權限，請在程式中提供清楚的錯誤訊息。
+5. 請同時告訴我：
+   * 如何在 Google Sheet 中開啟 Apps Script
+   * 程式碼要貼在哪裡
+   * 要執行哪一個 function
+   * 第一次授權時要怎麼操作
+請直接輸出完整 GAS 程式碼與操作步驟。
+</pre></section>
+<h2>三、操作步驟</h2>
+<p>當 AI 依照你的提示詞產生 GAS 程式後，可以依照以下步驟完成設定與執行。</p>
+<h2>步驟一：建立或開啟 Google Sheet</h2>
+<h2>步驟二：開啟 Apps Script 編輯器</h2>
+<p>在 Google Sheet 上方選單中：</p>
+<p>「擴充功能」 → 「Apps Script」</p>
+<p>系統會開啟新的 Apps Script 編輯畫面。</p>
+<h2>步驟三：貼上 AI 產生的程式碼</h2>
+<ul>
+<li>找到左側的 程式碼.gs 檔案。</li>
+<li>刪除預設範例內容，將 AI 產生的 GAS 程式碼貼入。</li>
+<li>點選「儲存」。</li>
+</ul>
+<a href='media/image1.png' target='_blank' rel='noopener' aria-label='開啟教學截圖原圖'><img loading='lazy' src='media/image1.png' alt='教學截圖'></a>
+<h2>步驟四：確認需要修改的參數</h2>
+<p>請先閱讀 AI 產生的程式，通常需要自己調整 資料夾 ID，但也可能它直接幫你改好了。</p>
+<p>假設 Google Drive 連結為：</p>
+<p>https://drive.google.com/drive/folders/xxxxxxxxxxxxxxxx</p>
+<p>其中：xxxxxxxxxxxxxxxx 即為資料夾 ID。</p>
+<p>也可能要自己修改 工作表名稱，若程式指定輸出至特定工作表：</p>
+<p>例如：</p>
+<ul>
+<li>Sheet1</li>
+<li>檔案清單</li>
+<li>資料總表</li>
+</ul>
+<p>需確認名稱是否存在。</p>
+<p class="student-note"><strong>執行前先試開資料夾</strong><br>用和 Apps Script 相同的 Google 帳號打開原始資料夾連結，確認看得到裡面的檔案。如果瀏覽器直接顯示沒有權限，先切換帳號或請資料夾擁有者開啟權限。</p>
+<h2>步驟五：執行程式</h2>
+<p>在 Apps Script 上方工具列，點選「執行」。</p>
+<h2>步驟六：完成第一次授權</h2>
+<p>第一次執行時會出現授權畫面。</p>
+<p>請依序操作：</p>
+<ul>
+<li>點選「審查權限」</li>
+<li>若出現警告畫面：「這個應用程式未經 Google 驗證」</li>
+<li>點選「進階」</li>
+<li>點選「前往專案名稱（不安全）」</li>
+<li>勾選「全選」，點擊「繼續」</li>
+</ul>
+<h2>步驟七：再次執行</h2>
+<p>授權完成後，系統會繼續執行程式。</p>
+<p>若沒有繼續，則再次按下執行即可。</p>
+<h2>步驟八：確認執行結果</h2>
+<p>回到 Google Sheet。</p>
+<p>確認是否已產生：</p>
+<ul>
+<li>檔案名稱</li>
+<li>檔案連結</li>
+<li>最後修改時間</li>
+</ul>
+<p>等欄位資料。</p>
+<p class="student-note"><strong>抽一列驗收</strong><br>在試算表任選一筆，點開檔案連結。核對開啟的檔案是不是同列的檔名，再回 Drive 確認最後修改時間。</p>
+<h2>四、常見問題排除</h2>
+<p>問題一：沒有看到任何資料</p>
+<p>請確認：</p>
+<ul>
+<li>資料夾內是否有檔案</li>
+<li>是否輸入正確資料夾 ID</li>
+<li>是否輸出到正確工作表</li>
+</ul>
+<p>問題二：顯示權限不足</p>
+<p>請確認：</p>
+<ul>
+<li>目前登入帳號是否具有資料夾存取權限</li>
+<li>資料夾是否已分享給你</li>
+<li>是否誤用其他 Google 帳號登入</li>
+</ul>
+<h2>五、小予結語</h2>
+<p>希望這份教學對你有幫助，務必自己嘗試看看！一起體驗 AI 的魅力吧！</p></article></main>
+<footer class="px-5 md:px-6 py-14 border-t border-borderGray">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-start md:items-center gap-10">
+      <div>
+        <div class="text-2xl font-black text-coffee">張予</div>
+        <div class="mt-3 text-warmGray leading-relaxed">Excel 廣播電台<br>試算表 × AI × 資料分析 × 職場效率</div>
+        <div class="mt-5 text-sm text-orangeWarm">用更聰明的方法，把工作變得更輕鬆。</div>
+      </div>
+
+      <div class="flex flex-col items-start md:items-end gap-6">
+        <div class="flex gap-4">
+          <a href="https://line.me/ti/g2/rgytye_Awx6w-W7bK_55tI00s8tKDwDV8K6Mug" target="_blank" rel="noopener" class="group relative" aria-label="LINE">
+            <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-green-50 to-green-100 flex items-center justify-center shadow-card hover:shadow-lg transition-all duration-300 hover:scale-110">
+              <i class="fab fa-line text-xl text-green-600"></i>
+            </div>
+          </a>
+          <a href="https://www.facebook.com/p/Excel-%E5%BB%A3%E6%92%AD%E9%9B%BB%E5%8F%B0-61556206976271/" target="_blank" rel="noopener" class="group relative" aria-label="Facebook">
+            <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-blue-50 to-blue-100 flex items-center justify-center shadow-card hover:shadow-lg transition-all duration-300 hover:scale-110">
+              <i class="fab fa-facebook text-xl text-blue-600"></i>
+            </div>
+          </a>
+          <a href="https://www.instagram.com/excel.radio/" target="_blank" rel="noopener" class="group relative" aria-label="Instagram">
+            <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-pink-50 to-orange-100 flex items-center justify-center shadow-card hover:shadow-lg transition-all duration-300 hover:scale-110">
+              <i class="fab fa-instagram text-xl text-orange-500"></i>
+            </div>
+          </a>
+        </div>
+        <div class="text-sm text-warmGray">© 2026 Zhang Yu. All Rights Reserved.</div>
+      </div>
+    </div>
+  </footer><script>const menuBtn = document.getElementById('menuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    const mobileLinks = document.querySelectorAll('.mobile-link');
+
+    menuBtn.addEventListener('click', () => {
+      const isHidden = mobileMenu.classList.toggle('hidden');
+      menuBtn.setAttribute('aria-expanded', String(!isHidden));
+    });
+
+    mobileLinks.forEach(link => {
+      link.addEventListener('click', () => {
+        mobileMenu.classList.add('hidden');
+        menuBtn.setAttribute('aria-expanded', 'false');
+      });
+    });</script></body></html>
+
+
+
+
+

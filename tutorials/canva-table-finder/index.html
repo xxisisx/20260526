@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>用 Canva AI 做婚禮桌號查詢網站｜Excel 廣播電台</title><link rel="icon" href="../../photo/LOGO.png"><link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- FontAwesome CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#F4EEE7',
+            soft: '#FBF7F2',
+            orangeWarm: '#E39A56',
+            caramel: '#F2C694',
+            coffee: '#6B4F3D',
+            warmGray: '#A69283',
+            peach: '#E8DDD0',
+            borderGray: '#DDD3C8',
+            olive: '#6B8E23'
+          },
+          boxShadow: {
+            soft: '0 10px 30px rgba(227,154,86,0.12)',
+            card: '0 20px 40px rgba(107,79,61,0.06)',
+            cardHover: '0 24px 60px rgba(107,79,61,0.12)'
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Noto Sans TC', sans-serif;
+      background: #F4EEE7;
+      color: #6B4F3D;
+      overflow-x: hidden;
+    }
+
+    ::selection { background: rgba(227,154,86,0.2); }
+
+    section { scroll-margin-top: 96px; }
+
+    .glass-nav {
+      backdrop-filter: blur(14px);
+      background: rgba(244, 238, 231, 0.86);
+      border-bottom: 1px solid rgba(221,211,200,0.58);
+    }
+
+    .soft-card {
+      background: rgba(255,255,255,0.72);
+      border: 1px solid rgba(255,255,255,0.78);
+      backdrop-filter: blur(12px);
+    }
+
+    .icon-badge {
+      width: 56px;
+      height: 56px;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #E39A56;
+      background: rgba(232,221,208,0.58);
+      border: 1px solid rgba(255,255,255,0.76);
+      box-shadow: 0 12px 28px rgba(107,79,61,0.06);
+      margin-bottom: 1.5rem;
+    }
+
+    .icon-badge svg {
+      width: 28px;
+      height: 28px;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+    }
+
+    .grid-pattern {
+      background-image:
+        linear-gradient(rgba(227,154,86,0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(227,154,86,0.05) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+
+    .hero-glow {
+      position: absolute;
+      width: 520px;
+      height: 520px;
+      background: radial-gradient(circle, rgba(227,154,86,0.22) 0%, rgba(227,154,86,0) 70%);
+      filter: blur(22px);
+      z-index: 0;
+      animation: floatGlow 8s ease-in-out infinite;
+    }
+
+    .hero-glow-2 {
+      position: absolute;
+      width: 360px;
+      height: 360px;
+      background: radial-gradient(circle, rgba(232,221,208,0.45) 0%, rgba(232,221,208,0) 70%);
+      filter: blur(22px);
+      z-index: 0;
+      animation: floatGlow 10s ease-in-out infinite alternate;
+    }
+
+    @keyframes floatGlow {
+      0%, 100% { transform: translateY(0) translateX(0); }
+      50% { transform: translateY(-20px) translateX(10px); }
+    }
+
+    @keyframes floatSoft {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .float-soft { animation: floatSoft 6s ease-in-out infinite; }
+    .float-delay-1 { animation-delay: .8s; }
+    .float-delay-2 { animation-delay: 1.6s; }
+
+    .nav-link {
+      position: relative;
+    }
+
+    .nav-link::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: -7px;
+      width: 0;
+      height: 2px;
+      background: #E39A56;
+      transition: width .3s ease;
+    }
+
+    .nav-link:hover::after { width: 100%; }
+
+    .btn-primary,
+    .btn-secondary {
+      transition: transform .25s ease, box-shadow .25s ease, background .25s ease, color .25s ease;
+    }
+
+    .btn-primary:hover,
+    .btn-secondary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 34px rgba(227,154,86,.18);
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity .8s ease, transform .8s ease;
+      transition-delay: var(--delay, 0ms);
+    }
+
+    .reveal.active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .course-card:hover,
+    .service-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 24px 60px rgba(107,79,61,.12);
+    }
+
+    .course-card:hover img { transform: scale(1.045); }
+    .course-card img { transition: transform .45s ease; }
+
+    .arrow-shift i { transition: transform .25s ease; }
+    .course-card:hover .arrow-shift i,
+    .service-card:hover .arrow-shift i { transform: translateX(4px); }
+
+    .stat-scroll::-webkit-scrollbar { display: none; }
+    .stat-scroll { scrollbar-width: none; }
+
+    .sticky-cta {
+      transform: translateY(120%);
+      opacity: 0;
+      transition: transform .35s ease, opacity .35s ease;
+    }
+
+    .sticky-cta.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(28px) scale(.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes checkIn {
+      from { transform: scale(.4); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-card { animation: modalIn .38s ease both; }
+    .check-mark { animation: checkIn .35s ease .12s both; }
+
+    @media (max-width: 767px) {
+      .about-copy.collapsed {
+        max-height: 330px;
+        overflow: hidden;
+        position: relative;
+      }
+
+      .about-copy.collapsed::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 88px;
+        background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,.94));
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style><style>body{padding-top:68px}.glass-nav a{text-decoration:none}article p{margin:.75em 0}.tutorial-related ul{list-style:disc;padding-left:1.5em}</style><link rel="stylesheet" href="../tutorials.css"><link rel="stylesheet" href="../catalog.css"><link rel="stylesheet" href="../reading.css"><script defer src="../reading.js"></script></head>
+<body><nav class="fixed top-0 left-0 w-full z-50 glass-nav">
+    <div class="max-w-7xl mx-auto px-5 md:px-6 py-3 flex items-center justify-between">
+      <a href="../../index.html#hero" class="font-bold text-base md:text-lg text-coffee tracking-wide hover:text-orangeWarm transition-colors inline-flex items-center">
+        <img src="../../photo/LOGO.png" alt="Excel 廣播電台 logo" class="w-7 h-7 mr-3 rounded-md">
+        <span class="hidden sm:inline">張予｜Excel 廣播電台</span>
+        <span class="sm:hidden">張予｜Excel 廣播電台</span>
+      </a>
+
+      <div class="hidden md:flex items-center gap-8 text-sm font-medium text-coffee/75">
+        <a href="../../index.html#about" class="nav-link hover:text-coffee">關於我</a>
+        <a href="../../index.html#courses" class="nav-link hover:text-coffee">課程與作品</a>
+        <a href="../../tutorials/index.html" class="nav-link hover:text-coffee">免費教學</a>
+        <a href="../../index.html#services" class="nav-link hover:text-coffee">客製服務</a>
+        <a href="../../index.html#contact" class="px-5 py-2 rounded-full bg-orangeWarm text-white hover:bg-[#D18442] transition-colors shadow-soft">合作洽詢</a>
+      </div>
+
+      <button id="menuBtn" class="md:hidden text-coffee" aria-label="開啟選單" aria-expanded="false">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+    </div>
+
+    <div id="mobileMenu" class="hidden md:hidden px-6 pb-6 text-warmGray bg-[#F4EEE7]/96 backdrop-blur-xl border-t border-borderGray/50">
+      <div class="flex flex-col gap-5 pt-4 font-medium">
+        <a href="../../index.html#about" class="mobile-link hover:text-orangeWarm">關於我</a>
+        <a href="../../index.html#courses" class="mobile-link hover:text-orangeWarm">課程與作品</a>
+        <a href="../../tutorials/index.html" class="mobile-link hover:text-orangeWarm">免費教學</a>
+        <a href="../../index.html#services" class="mobile-link hover:text-orangeWarm">客製服務</a>
+        <a href="../../index.html#contact" class="mobile-link rounded-full bg-orangeWarm text-white text-center py-3 shadow-soft">合作洽詢</a>
+      </div>
+    </div>
+  </nav><main class="tutorial-shell tutorial-main tutorial-article"><article class="reading original-reading"><h1>用 Canva AI 做婚禮桌號查詢網站</h1>
+<h2>&#128204; 教學介紹</h2>
+<p>這份教學會帶你用 Canva 免費版 + Canva AI
+快速製作一個「婚禮賓客桌號查詢網站」</p>
+<p>功能包含：</p>
+<ul>
+<li>搜尋名字找桌號</li>
+<li>支援模糊搜尋（不用打全名）</li>
+<li>點擊查看同桌賓客</li>
+<li>手機也能使用</li>
+<li>優雅婚禮風設計</li>
+</ul>
+<p>非常適合：</p>
+<ul>
+<li>婚禮</li>
+<li>尾牙</li>
+<li>春酒大型活動</li>
+</ul>
+<p>Canva 工具的網址：https://www.canva.com/</p>
+<h2>&#128736;️ 製作步驟</h2>
+<h2>① 打開 Canva</h2>
+<ul>
+<li>進入 Canva（免費版即可）</li>
+<li>點選「Canva AI」</li>
+<li>找到「寫程式」功能</li>
+</ul>
+<a href='media/image4.png' target='_blank' rel='noopener' aria-label='開啟教學截圖原圖'><img loading='lazy' src='media/image4.png' alt='教學截圖'></a>
+<h2>② 貼上 Prompt</h2>
+<ul>
+<li>將下方完整指令貼上，並點擊提交</li>
+<li>可將設計風格、賓客桌號資料更改為你的需求</li>
+<li>賓客桌號名單可先用 Excel 整理好再複製貼上</li>
+</ul>
+<section class="prompt" id="ai-prompt"><header><button type="button" id="copy-prompt">複製 AI 指令</button><small role="status" id="copy-status"></small></header><pre id="prompt-text" tabindex="0">
+請幫我設計一個婚禮賓客桌號查詢網站。
+
+功能需求：
+- 賓客輸入名字或關鍵字，可以查詢桌號
+- 不需要輸入完整姓名（支援模糊搜尋）
+- 例如輸入「小明」可找到「王小明」
+- 例如輸入「王」，會顯示所有「王OO」的賓客
+- 即時顯示符合的搜尋結果清單
+- 若有多筆符合結果，需顯示完整清單供選擇
+- 點擊某個名字後，顯示該賓客的桌號
+- 點擊桌號可查看同桌所有賓客名單
+- 若搜尋不到結果，顯示「找不到資料，請確認名字」
+- 支援手機瀏覽
+
+設計風格：
+- 優雅婚禮風（米白、金色、花卉元素）
+
+賓客桌號資料：
+桌號	賓客姓名
+1	蒙其&#183;D&#183;魯夫
+1	羅羅亞&#183;索隆
+1	娜美
+1	香吉士
+1	騙人布
+1	喬巴
+1	妮可&#183;羅賓
+1	佛朗基
+1	布魯克
+1	吉貝爾
+2	薇薇
+2	卡魯
+2	托拉法爾加&#183;羅
+2	尤斯塔斯&#183;基德
+2	基拉
+2	貝波
+2	薩波
+2	多拉格
+3	白鬍子
+3	馬可
+3	艾斯
+3	喬茲
+3	紅髮傑克
+3	班&#183;貝克曼
+3	耶穌布
+3	拉奇&#183;魯
+4	卡普
+4	戰國
+4	青雉
+4	黃猿
+4	赤犬
+4	鶴中將
+4	克比
+4	斯摩格
+5	多佛朗明哥
+5	托雷波爾
+5	琵卡
+5	迪亞曼蒂
+5	克洛克達爾
+5	鷹眼米霍克
+5	巴奇
+5	女帝漢考克
+6	凱多
+6	大和
+6	King
+6	Queen
+6	BIG MOM
+6	卡塔克利
+6	布琳
+6	佩羅斯佩羅
+
+
+</pre></section>
+<h2>③ 預覽與調整</h2>
+<p>生成後你可以：</p>
+<ul>
+<li>測試搜尋功能</li>
+<li>調整顏色或字體</li>
+<li>修改賓客名單</li>
+</ul>
+<aside class="student-note"><strong>發布前先用手機試查三次</strong><ul><li><strong>只打部分姓名</strong>　用範例名單輸入「娜」，確認能找到娜美和第 1 桌。</li><li><strong>有多人符合</strong>　輸入「羅」，確認可以選到想查的名字，再點桌號查看同桌名單。</li><li><strong>沒有人符合</strong>　輸入一個名單裡沒有的名字，確認畫面出現找不到資料的提示。</li></ul><p>若預覽只能在桌機操作，先用範例名單測試。取得網址後，再用手機查一次才分享給賓客。</p></aside>
+<h2>④ 發佈網站</h2>
+<p>點擊「發佈 」，你會得到一個專屬網址</p>
+<a href='media/image2.png' target='_blank' rel='noopener' aria-label='開啟教學截圖原圖'><img loading='lazy' src='media/image2.png' alt='教學截圖'></a>
+<h2>⑤ 分享給賓客</h2>
+<p>你可以：</p>
+<ul>
+<li>轉成 QR Code（放在婚禮入口）</li>
+<li>傳 LINE / WhatsApp</li>
+<li>印在婚禮卡片上</li>
+</ul>
+<h2>⚠️ 注意事項</h2>
+<p>在使用 Canva AI 製作此類查詢網站時，請留意以下幾點：</p>
+<p>資料安全提醒</p>
+<ul>
+<li>此類網站的賓客資料是直接寫在前端程式碼中</li>
+<li>使用者可以透過瀏覽器的「檢查（Inspect）」功能查看完整名單資料（包含所有賓客與桌號）</li>
+</ul>
+<p>不建議放入敏感資訊</p>
+<p>請避免提供或上傳以下資料：</p>
+<ul>
+<li>完整真實姓名（若需隱私可用暱稱）</li>
+<li>電話、地址、Email</li>
+<li>公司內部名單</li>
+<li>任何機密或個資資料</li>
+</ul>
+<p>建議做法</p>
+<ul>
+<li>使用「暱稱 / 名字部分」即可（例如：小明、王先生）</li>
+<li>僅用於公開活動（婚禮、尾牙等）</li>
+<li>將此工具視為「便利查詢」，而非安全資料庫</li>
+</ul></article></main>
+<footer class="px-5 md:px-6 py-14 border-t border-borderGray">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-start md:items-center gap-10">
+      <div>
+        <div class="text-2xl font-black text-coffee">張予</div>
+        <div class="mt-3 text-warmGray leading-relaxed">Excel 廣播電台<br>試算表 × AI × 資料分析 × 職場效率</div>
+        <div class="mt-5 text-sm text-orangeWarm">用更聰明的方法，把工作變得更輕鬆。</div>
+      </div>
+
+      <div class="flex flex-col items-start md:items-end gap-6">
+        <div class="flex gap-4">
+          <a href="https://line.me/ti/g2/rgytye_Awx6w-W7bK_55tI00s8tKDwDV8K6Mug" target="_blank" rel="noopener" class="group relative" aria-label="LINE">
+            <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-green-50 to-green-100 flex items-center justify-center shadow-card hover:shadow-lg transition-all duration-300 hover:scale-110">
+              <i class="fab fa-line text-xl text-green-600"></i>
+            </div>
+          </a>
+          <a href="https://www.facebook.com/p/Excel-%E5%BB%A3%E6%92%AD%E9%9B%BB%E5%8F%B0-61556206976271/" target="_blank" rel="noopener" class="group relative" aria-label="Facebook">
+            <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-blue-50 to-blue-100 flex items-center justify-center shadow-card hover:shadow-lg transition-all duration-300 hover:scale-110">
+              <i class="fab fa-facebook text-xl text-blue-600"></i>
+            </div>
+          </a>
+          <a href="https://www.instagram.com/excel.radio/" target="_blank" rel="noopener" class="group relative" aria-label="Instagram">
+            <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-pink-50 to-orange-100 flex items-center justify-center shadow-card hover:shadow-lg transition-all duration-300 hover:scale-110">
+              <i class="fab fa-instagram text-xl text-orange-500"></i>
+            </div>
+          </a>
+        </div>
+        <div class="text-sm text-warmGray">© 2026 Zhang Yu. All Rights Reserved.</div>
+      </div>
+    </div>
+  </footer><script>const menuBtn = document.getElementById('menuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    const mobileLinks = document.querySelectorAll('.mobile-link');
+
+    menuBtn.addEventListener('click', () => {
+      const isHidden = mobileMenu.classList.toggle('hidden');
+      menuBtn.setAttribute('aria-expanded', String(!isHidden));
+    });
+
+    mobileLinks.forEach(link => {
+      link.addEventListener('click', () => {
+        mobileMenu.classList.add('hidden');
+        menuBtn.setAttribute('aria-expanded', 'false');
+      });
+    });</script></body></html>
+
+
+
+
+
