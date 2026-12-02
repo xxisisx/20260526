@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>用 Excel 做一棵會逐顆點燈的聖誕樹｜Excel 廣播電台</title><link rel="icon" href="../../photo/LOGO.png"><link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- FontAwesome CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#F4EEE7',
+            soft: '#FBF7F2',
+            orangeWarm: '#E39A56',
+            caramel: '#F2C694',
+            coffee: '#6B4F3D',
+            warmGray: '#A69283',
+            peach: '#E8DDD0',
+            borderGray: '#DDD3C8',
+            olive: '#6B8E23'
+          },
+          boxShadow: {
+            soft: '0 10px 30px rgba(227,154,86,0.12)',
+            card: '0 20px 40px rgba(107,79,61,0.06)',
+            cardHover: '0 24px 60px rgba(107,79,61,0.12)'
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Noto Sans TC', sans-serif;
+      background: #F4EEE7;
+      color: #6B4F3D;
+      overflow-x: hidden;
+    }
+
+    ::selection { background: rgba(227,154,86,0.2); }
+
+    section { scroll-margin-top: 96px; }
+
+    .glass-nav {
+      backdrop-filter: blur(14px);
+      background: rgba(244, 238, 231, 0.86);
+      border-bottom: 1px solid rgba(221,211,200,0.58);
+    }
+
+    .soft-card {
+      background: rgba(255,255,255,0.72);
+      border: 1px solid rgba(255,255,255,0.78);
+      backdrop-filter: blur(12px);
+    }
+
+    .icon-badge {
+      width: 56px;
+      height: 56px;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #E39A56;
+      background: rgba(232,221,208,0.58);
+      border: 1px solid rgba(255,255,255,0.76);
+      box-shadow: 0 12px 28px rgba(107,79,61,0.06);
+      margin-bottom: 1.5rem;
+    }
+
+    .icon-badge svg {
+      width: 28px;
+      height: 28px;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+    }
+
+    .grid-pattern {
+      background-image:
+        linear-gradient(rgba(227,154,86,0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(227,154,86,0.05) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+
+    .hero-glow {
+      position: absolute;
+      width: 520px;
+      height: 520px;
+      background: radial-gradient(circle, rgba(227,154,86,0.22) 0%, rgba(227,154,86,0) 70%);
+      filter: blur(22px);
+      z-index: 0;
+      animation: floatGlow 8s ease-in-out infinite;
+    }
+
+    .hero-glow-2 {
+      position: absolute;
+      width: 360px;
+      height: 360px;
+      background: radial-gradient(circle, rgba(232,221,208,0.45) 0%, rgba(232,221,208,0) 70%);
+      filter: blur(22px);
+      z-index: 0;
+      animation: floatGlow 10s ease-in-out infinite alternate;
+    }
+
+    @keyframes floatGlow {
+      0%, 100% { transform: translateY(0) translateX(0); }
+      50% { transform: translateY(-20px) translateX(10px); }
+    }
+
+    @keyframes floatSoft {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .float-soft { animation: floatSoft 6s ease-in-out infinite; }
+    .float-delay-1 { animation-delay: .8s; }
+    .float-delay-2 { animation-delay: 1.6s; }
+
+    .nav-link {
+      position: relative;
+    }
+
+    .nav-link::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: -7px;
+      width: 0;
+      height: 2px;
+      background: #E39A56;
+      transition: width .3s ease;
+    }
+
+    .nav-link:hover::after { width: 100%; }
+
+    .btn-primary,
+    .btn-secondary {
+      transition: transform .25s ease, box-shadow .25s ease, background .25s ease, color .25s ease;
+    }
+
+    .btn-primary:hover,
+    .btn-secondary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 34px rgba(227,154,86,.18);
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity .8s ease, transform .8s ease;
+      transition-delay: var(--delay, 0ms);
+    }
+
+    .reveal.active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .course-card:hover,
+    .service-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 24px 60px rgba(107,79,61,.12);
+    }
+
+    .course-card:hover img { transform: scale(1.045); }
+    .course-card img { transition: transform .45s ease; }
+
+    .arrow-shift i { transition: transform .25s ease; }
+    .course-card:hover .arrow-shift i,
+    .service-card:hover .arrow-shift i { transform: translateX(4px); }
+
+    .stat-scroll::-webkit-scrollbar { display: none; }
+    .stat-scroll { scrollbar-width: none; }
+
+    .sticky-cta {
+      transform: translateY(120%);
+      opacity: 0;
+      transition: transform .35s ease, opacity .35s ease;
+    }
+
+    .sticky-cta.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(28px) scale(.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes checkIn {
+      from { transform: scale(.4); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-card { animation: modalIn .38s ease both; }
+    .check-mark { animation: checkIn .35s ease .12s both; }
+
+    @media (max-width: 767px) {
+      .about-copy.collapsed {
+        max-height: 330px;
+        overflow: hidden;
+        position: relative;
+      }
+
+      .about-copy.collapsed::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 88px;
+        background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,.94));
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style><style>body{padding-top:68px}.glass-nav a{text-decoration:none}article p{margin:.75em 0}.tutorial-related ul{list-style:disc;padding-left:1.5em}</style><link rel="stylesheet" href="../tutorials.css"><link rel="stylesheet" href="../catalog.css"><link rel="stylesheet" href="../reading.css"><style>
+    .tutorial-article .reading a { color: #99480f; font-weight: 700; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: .22em; }
+    .tutorial-article .reading a:hover { color: #6c2f08; background: #f8e3cc; text-decoration-thickness: 2px; }
+    .tutorial-article .reading a:focus-visible { outline: 3px solid #99480f; outline-offset: 3px; border-radius: 2px; }
+    .tutorial-article .reading :not(pre) > code { background: #e9d4bf; color: #513422; padding: .12em .32em; border-radius: 4px; }
+    .tutorial-article .reading pre { background: #ead8c6; border: 1px solid #d2b495; color: #39271e; overflow-x: auto; white-space: pre; overflow-wrap: normal; }
+    .tutorial-article .reading pre code { background: transparent; color: inherit; }
+    .code-example { margin: 1rem 0; border: 1px solid #d2b495; border-radius: 10px; overflow: hidden; background: #ead8c6; }
+    .code-example__bar { display: flex; justify-content: flex-end; align-items: center; gap: .7rem; padding: .5rem .65rem; background: #dfc6ac; }
+    .code-example__button { min-height: 40px; padding: .4rem .85rem; border: 0; border-radius: 7px; background: #75421e; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+    .code-example__button:hover { background: #543016; }
+    .code-example__button:focus-visible { outline: 3px solid #512a10; outline-offset: 2px; }
+    .code-example__status { color: #513422; font-size: .875rem; }
+    .tutorial-article .reading .code-example pre { margin: 0; border: 0; border-radius: 0; }
+    .tutorial-article .reading blockquote { border-left: 4px solid #a76430; background: #f1dfcc; padding: .7rem 1rem; margin: 1rem 0; }
+    .article-figure { margin: 1.6rem 0; }
+    .article-figure--control { max-width: 480px; }
+    .article-figure--macro { max-width: 420px; }
+    .article-figure--vba { max-width: 650px; }
+    .article-image-button { display: block; width: 100%; padding: 0; border: 1px solid #d2b495; border-radius: 10px; overflow: hidden; background: #f3e6d7; cursor: zoom-in; }
+    .article-image-button img { display: block; width: 100%; height: auto; }
+    .article-image-button:focus-visible { outline: 3px solid #99480f; outline-offset: 4px; }
+    .article-figure figcaption { color: #684838; font-size: .9rem; line-height: 1.65; margin-top: .5rem; }
+    .article-figure figcaption::after { content: ' 點擊圖片可放大。'; color: #8a480e; font-weight: 700; }
+    .image-dialog { width: min(94vw, 1335px); padding: 0; border: 0; border-radius: 12px; background: #fffaf5; color: #38291e; max-width: 94vw; max-height: 94vh; overflow: hidden; box-shadow: 0 14px 60px #0008; }
+    .image-dialog[open] { display: flex; flex-direction: column; }
+    .image-dialog::backdrop { background: rgba(20, 15, 10, .86); }
+    .image-dialog__bar { display: flex; justify-content: flex-end; align-items: center; padding: .65rem 1rem; flex: none; }
+    .image-dialog__close { min-height: 44px; padding: .5rem 1rem; border-radius: 7px; background: #75421e; color: #fff; font-weight: 700; cursor: pointer; }
+    .image-dialog__close:focus-visible { outline: 3px solid #99480f; outline-offset: 2px; }
+    .image-dialog__content { overflow: auto; min-height: 0; max-height: calc(94vh - 150px); }
+    .image-dialog__content img { display: block; max-width: 100%; height: auto; margin: auto; }
+    .image-dialog__caption { padding: .5rem 1rem 1rem; font-size: .9rem; }
+  </style></head>
+<body><nav class="fixed top-0 left-0 w-full z-50 glass-nav">
+    <div class="max-w-7xl mx-auto px-5 md:px-6 py-3 flex items-center justify-between">
+      <a href="../../index.html#hero" class="font-bold text-base md:text-lg text-coffee tracking-wide hover:text-orangeWarm transition-colors inline-flex items-center">
+        <img src="../../photo/LOGO.png" alt="Excel 廣播電台 logo" class="w-7 h-7 mr-3 rounded-md">
+        <span class="hidden sm:inline">張予｜Excel 廣播電台</span>
+        <span class="sm:hidden">張予｜Excel 廣播電台</span>
+      </a>
+
+      <div class="hidden md:flex items-center gap-8 text-sm font-medium text-coffee/75">
+        <a href="../../index.html#about" class="nav-link hover:text-coffee">關於我</a>
+        <a href="../../index.html#courses" class="nav-link hover:text-coffee">課程與作品</a>
+        <a href="../../tutorials/index.html" class="nav-link hover:text-coffee">免費教學</a>
+        <a href="../../index.html#services" class="nav-link hover:text-coffee">客製服務</a>
+        <a href="../../index.html#contact" class="px-5 py-2 rounded-full bg-orangeWarm text-white hover:bg-[#D18442] transition-colors shadow-soft">合作洽詢</a>
+      </div>
+
+      <button id="menuBtn" class="md:hidden text-coffee" aria-label="開啟選單" aria-expanded="false">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+    </div>
+
+    <div id="mobileMenu" class="hidden md:hidden px-6 pb-6 text-warmGray bg-[#F4EEE7]/96 backdrop-blur-xl border-t border-borderGray/50">
+      <div class="flex flex-col gap-5 pt-4 font-medium">
+        <a href="../../index.html#about" class="mobile-link hover:text-orangeWarm">關於我</a>
+        <a href="../../index.html#courses" class="mobile-link hover:text-orangeWarm">課程與作品</a>
+        <a href="../../tutorials/index.html" class="mobile-link hover:text-orangeWarm">免費教學</a>
+        <a href="../../index.html#services" class="mobile-link hover:text-orangeWarm">客製服務</a>
+        <a href="../../index.html#contact" class="mobile-link rounded-full bg-orangeWarm text-white text-center py-3 shadow-soft">合作洽詢</a>
+      </div>
+    </div>
+  </nav><main class="tutorial-shell tutorial-main tutorial-article"><article class="reading original-reading"><h1>用 Excel 做一棵會逐顆點燈的聖誕樹：我和 AI 的製作過程</h1>
+<p>前陣子看到<a href="https://www.instagram.com/reels/DfzcQ6vgj3D/">一支影片</a>，有人在 Excel 裡做出類似瑪利歐賽車的畫面。</p>
+<p>看完之後，我腦中突然出現一個想法：<strong>能不能用類似手法，在 Excel 裡做出替聖誕樹點燈的效果？</strong></p>
+<p>於是，我開始和 AI 討論，邊做邊調整。過程中有燈泡跑出樹外、巨集匯入後變成亂碼，也有 AI 說明的做法和實際檔案不完全相同的狀況。</p>
+<p>但最後，真的完成了一棵可以逐顆點燈的 Excel 聖誕樹！</p>
+<figure class="article-figure"><button class="article-image-button" type="button" aria-label="放大觀看聖誕樹點燈動畫"><img src="media/文章前段：完成效果.gif" alt="Excel 聖誕樹逐顆點燈，最後星星亮起的動畫" width="1016" height="1130" loading="eager"></button><figcaption>Excel 聖誕樹的點燈效果。</figcaption></figure>
+<p>這篇文章就來分享它的製作原理，以及我是怎麼和 AI 一起把想法變成作品的。</p>
+<p><strong>文章導覽</strong></p>
+<ul>
+<li><a href="#%E6%88%91%E6%80%8E%E9%BA%BC%E5%90%91-ai-%E8%A6%81%E5%87%BA%E6%83%B3%E8%A6%81%E7%9A%84%E6%95%88%E6%9E%9C">我怎麼向 AI 要出想要的效果？</a></li>
+<li><a href="#%E5%85%88%E4%BE%86%E7%9C%8B%E9%BB%9E%E7%87%88%E6%95%88%E6%9E%9C%E6%98%AF%E6%80%8E%E9%BA%BC%E5%81%9A%E5%87%BA%E4%BE%86%E7%9A%84">點燈效果的原理</a></li>
+<li><a href="#%E7%AC%AC%E4%B8%80%E6%AD%A5%E7%94%A8%E5%84%B2%E5%AD%98%E6%A0%BC%E7%95%AB%E5%87%BA%E8%81%96%E8%AA%95%E6%A8%B9">從畫出聖誕樹開始操作</a></li>
+<li><a href="#%E7%AC%AC%E5%85%AD%E6%AD%A5%E5%8A%A0%E5%85%A5%E4%B8%8A%E4%B8%8B%E6%8E%A7%E5%88%B6%E5%99%A8%E6%89%8B%E5%8B%95%E6%93%8D%E4%BD%9C%E6%AD%A5%E6%95%B8">加入上下控制器</a></li>
+<li><a href="#%E7%AC%AC%E4%B8%83%E6%AD%A5%E6%8B%86%E8%A7%A3-ai-%E6%8F%90%E4%BE%9B%E7%9A%84-vba%E8%AE%93%E7%87%88%E5%85%89%E8%87%AA%E5%8B%95%E5%89%8D%E9%80%B2">用 VBA 自動點燈</a></li>
+</ul>
+<h2 id="我怎麼向-ai-要出想要的效果">我怎麼向 AI 要出想要的效果？</h2>
+<p>看完影片後，我問 AI：「我想要用類似手法，在 Excel 裡做出替聖誕樹點燈的效果，可以怎麼做？」接著，我補充希望樹頂有星星、樹下有禮物盒。AI 製作初版後，我再根據畫面提出修改，例如把燈泡加大，讓它們更像一串燈飾。</p>
+<p>一開始，AI 就提出可以用 VBA 讓燈光步數自動增加，並在製作初版時分別提供了活頁簿和巨集檔。接著，我繼續在同一段對話裡查看成果、詢問和調整。</p>
+<p>看過調整後的版本，我發現有些燈泡跑到樹外，一整排同時亮起的方式也不太像我想像中的電流通過燈串。於是我把位置和順序說得更具體，需求大致是：</p>
+<blockquote>
+<p>有些燈泡跑到聖誕樹外面了，請幫我調整位置。燈泡從底部開始逐顆點亮：第一排由右往左，第二排由左往右，每一排交錯方向。樹頂星星放大，等最後一顆燈泡亮了之後才出現。</p>
+</blockquote>
+<p>後來我希望拿到已經包含巨集的檔案，也請 AI 說明三個巨集各自的用途，以及如何回到尚未點燈的狀態。當時 AI 無法直接提供可下載的 <code>.xlsm</code> 檔案，但是它直接操作我的電腦（桌面版限定），開啟活頁簿、匯入巨集，再另存成 <code>.xlsm</code> 檔案給我。之後，我自己加入了上下控制器。</p>
+<p>看過初版後再補充「逐顆」、「從哪一邊開始」和「每排交錯」這些細節，才逐漸接近我想要的畫面。下面不是我當初逐格手刻的紀錄，而是我回頭拆解 AI 產出結果的方式，讓大家了解它背後的原理，也可以跟著重現或請 AI 協助。</p>
+<hr>
+<h2 id="先來看點燈效果是怎麼做出來的">先來看：點燈效果是怎麼做出來的？</h2>
+<p>這棵聖誕樹的點燈效果，主要靠一個記錄進度的儲存格——<strong>燈光步數</strong>，以及每顆燈泡裡的 <strong>IF 函數</strong>。當步數增加，燈泡就會依照各自設定的順序亮起來。接下來，我們一步步拆解它的做法。</p>
+<p>如果你想自己重現，可以照下面的方式操作。</p>
+<h2 id="第一步用儲存格畫出聖誕樹">第一步：用儲存格畫出聖誕樹</h2>
+<p>先開啟一張空白工作表，把欄寬和列高調整得接近正方形，讓儲存格看起來像一格一格的小方塊。</p>
+<p>接著，利用「填滿色彩」幫格子上色：</p>
+<ul>
+<li>深淺不同的綠色：畫出樹葉。</li>
+<li>棕色：畫出樹幹。</li>
+<li>紅色、藍色或金色：畫出樹下的禮物盒。</li>
+<li>黃色：留給最後要出現的星星。</li>
+</ul>
+<p>你可以自由設計自己的樹形，不一定要和我的完全一樣。喜歡簡單一點，就先用綠色格子排出三角形；想增加層次，也可以交錯使用深綠和淺綠。</p>
+<p>接著在樹上挑選一些儲存格，作為燈泡的位置。我的版本還在燈泡之間放了線條，讓它們看起來更像一串串掛在樹上的燈飾。</p>
+<h2>第二步：設定燈光步數</h2>
+<p>在聖誕樹旁邊建立一個控制區，寫上「燈光步數」，並在 <strong>Y7</strong> 輸入：</p>
+<pre><code class="language-text">0
+</code></pre>
+<p>這個數字就像點燈的進度條：</p>
+<ul>
+<li><code>0</code>：還沒有燈泡亮起。</li>
+<li><code>1</code>：第一顆燈亮起。</li>
+<li><code>2</code>：前兩顆燈亮起。</li>
+<li>數字繼續增加，後面的燈也會接著亮。</li>
+</ul>
+<p>等等我們會讓每顆燈泡的 IF 函數都來檢查 Y7。</p>
+<h2>第三步：在燈泡裡放入 IF 函數</h2>
+<p>先決定燈泡的點燈順序。以我的設計為例，<strong>第一顆燈泡放在最底排的右側</strong>；後面的燈泡由右往左排列，上一排再由左往右。稍後第四步會進一步介紹如何編號。</p>
+<p>選擇第一顆燈泡所在的儲存格，輸入：</p>
+<pre><code class="language-excel">=IF($Y$7&gt;=1,&quot;●&quot;,&quot;○&quot;)
+</code></pre>
+<p>你可以直接複製文章中的公式貼到 Excel，不需要自己輸入 <code>●</code>、<code>○</code> 或後面會用到的 <code>★</code> 符號。</p>
+<figure class="article-figure"><button class="article-image-button" type="button" aria-label="放大觀看 IF 函數與第一顆燈泡的對照"><img src="media/if-annotated.svg" alt="標示公式檢查 Y7 是否達到 1、Y7 目前為 1，以及第一顆燈泡亮起的對應關係" loading="lazy"></button><figcaption>當燈光步數為 1，第一顆燈泡的條件成立，燈泡就亮起來。</figcaption></figure>
+<p>這個公式的意思是：</p>
+<blockquote>
+<p>如果 Y7 的數字大於或等於 1，就顯示實心圓 <code>●</code>；否則顯示空心圓 <code>○</code>。</p>
+</blockquote>
+<p>在這個作品裡，我用：</p>
+<ul>
+<li><code>●</code> 代表燈泡亮起。</li>
+<li><code>○</code> 代表燈泡還沒亮。</li>
+</ul>
+<p>輸入公式後，可以選取燈泡儲存格，在「常用」功能區調整<strong>字型大小、字型色彩和置中對齊</strong>。例如分別使用紅、黃、藍、粉紅色，讓燈串更繽紛。</p>
+<p>接著，在第二顆燈泡輸入：</p>
+<pre><code class="language-excel">=IF($Y$7&gt;=2,&quot;●&quot;,&quot;○&quot;)
+</code></pre>
+<p>第三顆燈泡則是：</p>
+<pre><code class="language-excel">=IF($Y$7&gt;=3,&quot;●&quot;,&quot;○&quot;)
+</code></pre>
+<p>你會發現，這些公式都在檢查同一個 <strong>Y7</strong>，不同的是每顆燈泡等待的數字。</p>
+<p>當 Y7 從 1 變成 2，第二顆燈就亮了；當 Y7 變成 3，第三顆燈也接著亮。</p>
+<h3>為什麼 Y7 前面要加 <code>$</code>？</h3>
+<p>公式中的 <code>$Y$7</code> 是<strong>絕對參照</strong>。</p>
+<p>加上 <code>$</code> 之後，即使你把公式複製到其他儲存格，公式還是會固定檢查 Y7，不會因為複製位置改變而跑去看其他格子。</p>
+<p>不過，複製後還要將公式裡的點燈數字改成該顆燈泡的編號；<code>$Y$7</code> 固定的是參照位置，不會自動安排點燈順序。</p>
+<h3>為什麼用「大於或等於」？</h3>
+<p>因為我們希望燈泡亮起後，就繼續保持亮著。</p>
+<p>例如第一顆燈泡的條件是 <code>$Y$7&gt;=1</code>。當 Y7 是 1、2、3，甚至更大時，條件都成立，所以第一顆燈會一直亮著。</p>
+<p>如果只寫「等於 1」，那麼當 Y7 變成 2，第一顆燈就會熄滅了。</p>
+<h2>第四步：安排燈泡左右交錯的順序</h2>
+<p>後來的版本是逐層點亮燈泡。</p>
+<p>但我希望更像電流通過燈串的感覺，所以和 AI 討論後，改成：</p>
+<ul>
+<li>最底排：<strong>由右往左</strong>逐顆點亮。</li>
+<li>第二排：<strong>由左往右</strong>逐顆點亮。</li>
+<li>第三排：再由右往左。</li>
+<li>以此類推，交錯往樹頂前進。</li>
+</ul>
+<figure class="article-figure"><button class="article-image-button" type="button" aria-label="放大觀看燈泡點亮順序的畫面"><img src="media/第四步：左右交錯的點燈順序.png" alt="燈光步數為 4 時，最底排右側的前四顆燈泡已亮起" loading="lazy"></button><figcaption>步數為 4 時，最底排已由右往左點亮四顆燈。</figcaption></figure>
+<p>要做出這個效果，關鍵是先替燈泡排好「點燈編號」。</p>
+<p>例如最底排有四顆燈，從畫面左到右看，它們的編號可以是：</p>
+<pre><code class="language-text">4   3   2   1
+</code></pre>
+<p>因為步數會從 1 開始增加，所以最右邊的燈先亮，再一路往左。</p>
+<p>上一排如果有三顆燈，接著編號：</p>
+<pre><code class="language-text">5   6   7
+</code></pre>
+<p>這樣就會從左往右亮。</p>
+<p><strong>先決定順序，再把對應數字放進每顆燈泡的 IF 函數裡</strong>，就能做出左右交錯的效果。</p>
+<p>例如第 5 顆燈泡：</p>
+<pre><code class="language-excel">=IF($Y$7&gt;=5,&quot;●&quot;,&quot;○&quot;)
+</code></pre>
+<p>我的這棵樹共有 33 顆燈泡，因此依序使用 1 到 33 作為點燈步數。</p>
+<h2>第五步：讓樹頂星星最後登場</h2>
+<p>所有燈泡亮完之後，當然要有最後的驚喜！</p>
+<p>我的星星設定在 <strong>第 34 步</strong>才出現：</p>
+<pre><code class="language-excel">=IF($Y$7&gt;=34,&quot;★&quot;,&quot;&quot;)
+</code></pre>
+<p>公式的意思是：</p>
+<blockquote>
+<p>當 Y7 大於或等於 34，就顯示星星；否則顯示空白。</p>
+</blockquote>
+<p>把星星的字型放大、改成金黃色，最後一顆燈亮完之後，再讓星星登場，就很有點燈儀式的感覺了。⭐</p>
+<p>如果你的聖誕樹燈泡數量和我不同，記得把星星的數字改成「最後一顆燈泡的步數再加 1」。</p>
+<p>例如，你做了 <strong>10 顆燈泡</strong>，可以讓它們依序在步數 1～10 亮起，再把星星設為第 11 步。接下來設定控制器時，最大值設為 11；使用 VBA 時，最後步數也要改成 11。</p>
+<h2 id="第六步加入上下控制器手動操作步數">第六步：加入上下控制器，手動操作步數</h2>
+<p>一直手動輸入數字也可以，但我後來在燈光步數旁邊加入了上下控制器。</p>
+<p>這個控制器讓你<strong>手動調整步數</strong>；後面介紹的「開始點燈」按鈕則會執行 VBA，讓步數自動增加。</p>
+<p>這樣一來，按一下箭頭，就能讓數字增加或減少，也能看到燈泡隨著步數一顆一顆亮起、熄滅。</p>
+<p>我使用的是 Excel 的<strong>微調按鈕（表單控制項）</strong>。在 Windows 桌面版 Excel 中，可以依照下面的步驟插入：</p>
+<h3>先確認有沒有「開發人員」索引標籤</h3>
+<p>看看 Excel 上方的功能區，有沒有「開發人員」這個索引標籤。如果沒有，先把它顯示出來：</p>
+<ol>
+<li>選擇「檔案」→「選項」。</li>
+<li>在左側選擇「自訂功能區」。</li>
+<li>在右側的「主要索引標籤」清單中，勾選「開發人員」。</li>
+<li>按下「確定」。</li>
+</ol>
+<p>回到工作表後，上方就會出現「開發人員」索引標籤。</p>
+<h3>插入微調按鈕</h3>
+<ol>
+<li>選擇「開發人員」→「插入」。</li>
+<li>在「表單控制項」區域中，選擇<strong>微調按鈕</strong>，圖示通常是上下兩個箭頭。</li>
+<li>在燈光步數旁邊按住滑鼠拖曳，畫出按鈕。</li>
+<li>在剛插入的按鈕上按一下滑鼠右鍵，選擇「設定控制項格式」。</li>
+<li>在「控制項」頁籤中，設定數值和儲存格連結：</li>
+</ol>
+<ul>
+<li>最小值：<code>0</code></li>
+<li>最大值：<code>34</code></li>
+<li>遞增變更：<code>1</code></li>
+<li>儲存格連結：<code>$Y$7</code></li>
+</ul>
+<figure class="article-figure article-figure--control"><button class="article-image-button" type="button" aria-label="放大觀看微調按鈕的控制項設定"><img src="media/第六步：上下控制器設定.png" alt="控制項格式中的最小值 0、最大值 34、遞增值 1，以及儲存格連結 Y7" loading="lazy"></button><figcaption>微調按鈕的控制項設定範例。</figcaption></figure>
+<p>按下「確定」後，點擊上、下箭頭，就能改變 Y7 的燈光步數。可以先試著從 0 按到 1、2，看看燈泡是否依序亮起。</p>
+<p>如果你的最後一步不是 34，就把最大值改成自己的最後步數。</p>
+<p>這個做法很適合拿來觀察公式：每按一下，就能看到「Y7 的數字改變」和「哪顆燈泡亮起」之間的關係。</p>
+<h2 id="第七步拆解-ai-提供的-vba讓燈光自動前進">第七步：拆解 AI 提供的 VBA，讓燈光自動前進</h2>
+<p>如果想按一下就自動欣賞點燈過程，就可以使用 VBA，讓燈光步數自己增加。</p>
+<p>VBA 是一種可以讓 Excel 自動完成操作的程式。這裡它負責改變步數，燈泡仍然由各自的 IF 公式控制。</p>
+<p>以下是這個版本使用的程式碼：</p>
+<p>這段 VBA 不會辨認聖誕樹的形狀或位置，而是自動增加「燈光步數」，讓參照該儲存格的 IF 公式控制燈泡。使用前，請依照自己的檔案確認：</p>
+<ul>
+<li><code>Worksheets(1)</code>：聖誕樹是否在第一張工作表？</li>
+<li><code>Y7</code>：是否是你的燈光步數儲存格？燈泡公式也要參照同一格。</li>
+<li><code>34</code>：是否是最後一步，例如星星出現的步數？</li>
+</ul>
+<p>如果你的設定不同，請修改程式碼中對應的地方。</p>
+<pre><code class="language-vb">Option Explicit
+
+Public NextTick As Date
+Public Running As Boolean
+
+Public Sub StartLights()
+    If Running Then StopLights
+
+    ThisWorkbook.Worksheets(1).Range(&quot;Y7&quot;).Value = 0
+    Running = True
+    LightNext
+End Sub
+
+Public Sub LightNext()
+    If Not Running Then Exit Sub
+
+    With ThisWorkbook.Worksheets(1).Range(&quot;Y7&quot;)
+        .Value = .Value + 1
+
+        If .Value &gt;= 34 Then
+            Running = False
+            Exit Sub
+        End If
+    End With
+
+    NextTick = Now + TimeSerial(0, 0, 1)
+    Application.OnTime NextTick, _
+        &quot;&#39;&quot; &amp; ThisWorkbook.Name &amp; &quot;&#39;!LightNext&quot;
+End Sub
+
+Public Sub StopLights()
+    On Error Resume Next
+
+    Running = False
+    Application.OnTime NextTick, _
+        &quot;&#39;&quot; &amp; ThisWorkbook.Name &amp; &quot;&#39;!LightNext&quot;, , False
+
+    On Error GoTo 0
+End Sub
+</code></pre>
+<h3>怎麼放進 Excel？</h3>
+<p>如果你想自己把程式碼放進活頁簿，可以照下面的方式操作：</p>
+<ol>
+<li>按 <code>Alt + F11</code>，開啟 VBA 編輯器。</li>
+<li>在左側「專案」視窗中，選取自己正在製作的活頁簿；如果看不到專案視窗，可按 <code>Ctrl + R</code> 開啟。</li>
+<li>在上方選單選擇「插入」→「模組」。</li>
+<li>把上面的程式碼貼進新模組。</li>
+<li>回到 Excel，將檔案另存為 <strong>Excel 啟用巨集的活頁簿（<code>.xlsm</code>）</strong>。</li>
+<li>開啟巨集功能後，按 <code>Alt + F8</code>，選擇 <code>StartLights</code>，再按「執行」。</li>
+</ol>
+<figure class="article-figure article-figure--vba"><button class="article-image-button" type="button" aria-label="放大觀看 VBA 編輯器操作重點"><img src="media/vba-annotated.svg" alt="標示 VBA 編輯器中選取活頁簿、插入後的模組和貼上程式碼的位置" loading="lazy"></button><figcaption>在左側選取活頁簿並插入模組，再將程式碼貼到右側視窗。</figcaption></figure>
+<p>程式會讓 Y7 的數字自動增加，燈泡也就會按照公式設定的順序亮起來。</p>
+<p>如果想中途停止，可以按 <code>Alt + F8</code> 執行 <code>StopLights</code>；已經亮起的燈會保留當下的狀態。</p>
+<h3>加入「開始點燈」圖案按鈕</h3>
+<p>如果不想每次都打開巨集清單，也可以像我的完成畫面一樣，用圖案做一個「開始點燈」按鈕：</p>
+<ol>
+<li>在 Excel 選擇「插入」→「圖案」，挑選喜歡的圖案，例如圓角矩形，並在工作表上拖曳畫出來。</li>
+<li>在圖案上按滑鼠右鍵，選擇「編輯文字」，輸入「開始點燈」。也可以調整填滿色彩、外框和字型，做出喜歡的按鈕樣式。</li>
+<li>再次於圖案上按滑鼠右鍵，選擇「指定巨集」。</li>
+<li>選擇 <code>StartLights</code>，按下「確定」。</li>
+<li>儲存 <code>.xlsm</code> 活頁簿，在巨集已啟用的狀態下點擊圖案，就能開始點燈。</li>
+</ol>
+<figure class="article-figure article-figure--macro"><button class="article-image-button" type="button" aria-label="放大觀看指定 StartLights 巨集的視窗"><img src="media/第七步：指定巨集.png" alt="指定巨集視窗中選取 StartLights，並按下確定" loading="lazy"></button><figcaption>在「指定巨集」視窗選擇 StartLights。</figcaption></figure>
+<p>這個圖案是用來執行既有的 <code>StartLights</code> 巨集；如果重新命名巨集或將它放到其他活頁簿，記得重新確認指定的巨集。</p>
+<h2>和 AI 一起做，也要記得檢查結果</h2>
+<p>過程中我發現，AI 一開始說會用「條件式格式」控制燈光，但實際完成的檔案，使用的是 <strong>IF 函數切換空心圓和實心圓</strong>，燈泡顏色則是預先設定的字型色彩。</p>
+<p>這也提醒我：AI 可以幫忙想方法、產生檔案，但我們還是要打開成果檢查，確認實際做法是否符合需求。</p>
+<p>另外，巨集檔案匯入時也曾發生中文亂碼。後來改用英文巨集名稱，才避開這個問題。</p>
+<p>如果你也想試試，不妨從一個簡單的想法開始，請 AI 幫你做出初版，再依照自己的喜好慢慢調整。</p>
+<p>也許你的聖誕樹會飄雪、會閃爍，或是長成完全不同的樣子！🎄</p>
+<p>我是小予，一起把 Excel 變有趣！</p>
+</article></main>
+<footer class="px-5 md:px-6 py-14 border-t border-borderGray">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-start md:items-center gap-10">
+      <div>
+        <div class="text-2xl font-black text-coffee">張予</div>
+        <div class="mt-3 text-warmGray leading-relaxed">Excel 廣播電台<br>試算表 × AI × 資料分析 × 職場效率</div>
+        <div class="mt-5 text-sm text-orangeWarm">用更聰明的方法，把工作變得更輕鬆。</div>
+      </div>
+
+      <div class="flex flex-col items-start md:items-end gap-6">
+        <div class="flex gap-4">
+          <a href="https://line.me/ti/g2/rgytye_Awx6w-W7bK_55tI00s8tKDwDV8K6Mug" target="_blank" rel="noopener" class="group relative" aria-label="LINE">
+            <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-green-50 to-green-100 flex items-center justify-center shadow-card hover:shadow-lg transition-all duration-300 hover:scale-110">
+              <i class="fab fa-line text-xl text-green-600"></i>
+            </div>
+          </a>
+          <a href="https://www.facebook.com/p/Excel-%E5%BB%A3%E6%92%AD%E9%9B%BB%E5%8F%B0-61556206976271/" target="_blank" rel="noopener" class="group relative" aria-label="Facebook">
+            <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-blue-50 to-blue-100 flex items-center justify-center shadow-card hover:shadow-lg transition-all duration-300 hover:scale-110">
+              <i class="fab fa-facebook text-xl text-blue-600"></i>
+            </div>
+          </a>
+          <a href="https://www.instagram.com/excel.radio/" target="_blank" rel="noopener" class="group relative" aria-label="Instagram">
+            <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-pink-50 to-orange-100 flex items-center justify-center shadow-card hover:shadow-lg transition-all duration-300 hover:scale-110">
+              <i class="fab fa-instagram text-xl text-orange-500"></i>
+            </div>
+          </a>
+        </div>
+        <div class="text-sm text-warmGray">© 2026 Zhang Yu. All Rights Reserved.</div>
+      </div>
+    </div>
+  </footer><dialog id="image-dialog" class="image-dialog" aria-label="圖片放大檢視" aria-describedby="image-dialog-caption"><div class="image-dialog__bar"><button type="button" class="image-dialog__close" aria-label="關閉放大的圖片">✕ 關閉</button></div><div class="image-dialog__content"><img alt=""></div><p id="image-dialog-caption" class="image-dialog__caption"></p></dialog><script>const menuBtn = document.getElementById('menuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    const mobileLinks = document.querySelectorAll('.mobile-link');
+
+    menuBtn.addEventListener('click', () => {
+      const isHidden = mobileMenu.classList.toggle('hidden');
+      menuBtn.setAttribute('aria-expanded', String(!isHidden));
+    });
+
+    mobileLinks.forEach(link => {
+      link.addEventListener('click', () => {
+        mobileMenu.classList.add('hidden');
+        menuBtn.setAttribute('aria-expanded', 'false');
+      });
+    });</script><script defer src="copy-code.js"></script><script defer src="lightbox.js"></script></body></html>
+
+
+
+
+

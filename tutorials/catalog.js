@@ -1,5 +1,15 @@
 const lessons = [
   {
+    "slug": "excel-christmas-tree",
+    "tool": "Excel",
+    "title": "用 Excel 做一棵會逐顆點燈的聖誕樹",
+    "summary": "和 AI 一起製作聖誕樹，從 IF 函數、燈光步數到 VBA 自動點燈。",
+    "keywords": "聖誕樹 點燈 IF 函數 VBA AI",
+    "label": "聖誕樹點燈 ｜ 燈光步數",
+    "sample": "●　●　●　　★",
+    "published": null
+  },
+  {
     "slug": "excel-batch-images",
     "tool": "Excel",
     "title": "依檔名，把整批照片放進 Excel",
