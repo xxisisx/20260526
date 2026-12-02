@@ -231,7 +231,7 @@
         transition-duration: 0.01ms !important;
       }
     }
-  </style><style>body{padding-top:68px}.glass-nav a{text-decoration:none}article p{margin:.75em 0}.tutorial-related ul{list-style:disc;padding-left:1.5em}</style><link rel="stylesheet" href="../tutorials.css"><link rel="stylesheet" href="../catalog.css"><link rel="stylesheet" href="../reading.css"><script defer src="../reading.js"></script></head>
+  </style><style>body{padding-top:68px}.glass-nav a{text-decoration:none}article p{margin:.75em 0}.tutorial-related ul{list-style:disc;padding-left:1.5em}</style><link rel="stylesheet" href="../tutorials.css"><link rel="stylesheet" href="../catalog.css"><link rel="stylesheet" href="../reading.css"><script defer src="../reading.js"></script><link rel="stylesheet" href="../image-viewer.css"><script defer src="../image-viewer.js"></script></head>
 <body><nav class="fixed top-0 left-0 w-full z-50 glass-nav">
     <div class="max-w-7xl mx-auto px-5 md:px-6 py-3 flex items-center justify-between">
       <a href="../../index.html#hero" class="font-bold text-base md:text-lg text-coffee tracking-wide hover:text-orangeWarm transition-colors inline-flex items-center">
@@ -309,7 +309,7 @@
 <li>圖片資料夾路徑（例如：C:\作品照片\）</li>
 <li>資料夾路徑可以參考下方圖片複製使用，路徑最後一定要再補一個反斜線「\」</li>
 </ul>
-<a href='media/image4.png' target='_blank' rel='noopener' aria-label='開啟教學截圖原圖'><img loading='lazy' src='media/image4.png' alt='教學截圖'></a>
+<figure class="article-figure"><button class="article-image-button" type="button" aria-label="放大觀看複製圖片資料夾路徑"><img loading="lazy" src="media/image4.png" alt="複製圖片資料夾路徑"></button><figcaption>複製圖片資料夾路徑。</figcaption></figure>
 <p>✨ AI 指令</p>
 <p>打開 AI（例如 ChatGPT），貼上指令：</p>
 <aside class="student-note"><strong>複製指令前，核對這四項設定</strong><ul><li>工作表名稱 · <code>Sheet1</code></li><li>檔名所在欄 · A 欄</li><li>圖片插入欄 · E 欄</li><li>圖片資料夾 · <code>C:\作品照片\</code></li></ul><p>如果你的練習檔和上面四項都相同，可以直接複製。使用自己的檔案時，請先把指令裡對應的設定換成你的資料。</p></aside>
@@ -377,7 +377,7 @@ A3 的圖片插入到 E3
 <li>點選「插入」→「模組」</li>
 <li>貼上 AI 產生的程式</li>
 </ul>
-<a href='media/image5.png' target='_blank' rel='noopener' aria-label='開啟教學截圖原圖'><img loading='lazy' src='media/image5.png' alt='教學截圖'></a>
+<figure class="article-figure"><button class="article-image-button" type="button" aria-label="放大觀看在 VBA 編輯器貼上程式碼"><img loading="lazy" src="media/image5.png" alt="在 VBA 編輯器貼上程式碼"></button><figcaption>在 VBA 編輯器插入模組並貼上程式碼。</figcaption></figure>
 <p class="student-note"><strong>確認程式貼對位置</strong><br>在 VBA 編輯器選「插入 → 模組」後，右側會出現程式碼視窗。把 AI 產生的 VBA 貼在這裡，再回到 Excel 執行。</p>
 <h2>Step 5：執行程式</h2>
 <ul>
@@ -385,7 +385,7 @@ A3 的圖片插入到 E3
 <li>按 Alt + F8</li>
 <li>選擇剛剛的程式並執行</li>
 </ul>
-<a href='media/image2.png' target='_blank' rel='noopener' aria-label='開啟教學截圖原圖'><img loading='lazy' src='media/image2.png' alt='教學截圖'></a>
+<figure class="article-figure article-figure--control"><button class="article-image-button" type="button" aria-label="放大觀看執行 Excel 巨集"><img loading="lazy" src="media/image2.png" alt="執行 Excel 巨集"></button><figcaption>選擇程式並執行。</figcaption></figure>
 <p>&#127881; 完成效果</p>
 <p>執行後你會看到：</p>
 <ul>
@@ -467,7 +467,7 @@ A3 的圖片插入到 E3
         <div class="text-sm text-warmGray">© 2026 Zhang Yu. All Rights Reserved.</div>
       </div>
     </div>
-  </footer><script>const menuBtn = document.getElementById('menuBtn');
+  </footer><dialog id="image-dialog" class="image-dialog" aria-label="圖片放大檢視" aria-describedby="image-dialog-caption"><div class="image-dialog__bar"><button type="button" class="image-dialog__close" aria-label="關閉放大的圖片">✕ 關閉</button></div><div class="image-dialog__content"><img alt=""></div><p id="image-dialog-caption" class="image-dialog__caption"></p></dialog><script>const menuBtn = document.getElementById('menuBtn');
     const mobileMenu = document.getElementById('mobileMenu');
     const mobileLinks = document.querySelectorAll('.mobile-link');
 

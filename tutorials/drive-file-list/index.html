@@ -231,7 +231,7 @@
         transition-duration: 0.01ms !important;
       }
     }
-  </style><style>body{padding-top:68px}.glass-nav a{text-decoration:none}article p{margin:.75em 0}.tutorial-related ul{list-style:disc;padding-left:1.5em}</style><link rel="stylesheet" href="../tutorials.css"><link rel="stylesheet" href="../catalog.css"><link rel="stylesheet" href="../reading.css"><script defer src="../reading.js"></script></head>
+  </style><style>body{padding-top:68px}.glass-nav a{text-decoration:none}article p{margin:.75em 0}.tutorial-related ul{list-style:disc;padding-left:1.5em}</style><link rel="stylesheet" href="../tutorials.css"><link rel="stylesheet" href="../catalog.css"><link rel="stylesheet" href="../reading.css"><script defer src="../reading.js"></script><link rel="stylesheet" href="../image-viewer.css"><script defer src="../image-viewer.js"></script></head>
 <body><nav class="fixed top-0 left-0 w-full z-50 glass-nav">
     <div class="max-w-7xl mx-auto px-5 md:px-6 py-3 flex items-center justify-between">
       <a href="../../index.html#hero" class="font-bold text-base md:text-lg text-coffee tracking-wide hover:text-orangeWarm transition-colors inline-flex items-center">
@@ -328,7 +328,7 @@
 <li>刪除預設範例內容，將 AI 產生的 GAS 程式碼貼入。</li>
 <li>點選「儲存」。</li>
 </ul>
-<a href='media/image1.png' target='_blank' rel='noopener' aria-label='開啟教學截圖原圖'><img loading='lazy' src='media/image1.png' alt='教學截圖'></a>
+<figure class="article-figure"><button class="article-image-button" type="button" aria-label="放大觀看在 Apps Script 貼上程式碼"><img loading="lazy" src="media/image1.png" alt="在 Apps Script 貼上程式碼"></button><figcaption>在 Apps Script 編輯器貼上程式碼並儲存。</figcaption></figure>
 <h2>步驟四：確認需要修改的參數</h2>
 <p>請先閱讀 AI 產生的程式，通常需要自己調整 資料夾 ID，但也可能它直接幫你改好了。</p>
 <p>假設 Google Drive 連結為：</p>
@@ -414,7 +414,7 @@
         <div class="text-sm text-warmGray">© 2026 Zhang Yu. All Rights Reserved.</div>
       </div>
     </div>
-  </footer><script>const menuBtn = document.getElementById('menuBtn');
+  </footer><dialog id="image-dialog" class="image-dialog" aria-label="圖片放大檢視" aria-describedby="image-dialog-caption"><div class="image-dialog__bar"><button type="button" class="image-dialog__close" aria-label="關閉放大的圖片">✕ 關閉</button></div><div class="image-dialog__content"><img alt=""></div><p id="image-dialog-caption" class="image-dialog__caption"></p></dialog><script>const menuBtn = document.getElementById('menuBtn');
     const mobileMenu = document.getElementById('mobileMenu');
     const mobileLinks = document.querySelectorAll('.mobile-link');
 
